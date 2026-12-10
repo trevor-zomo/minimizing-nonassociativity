@@ -4,7 +4,7 @@
 
 > **How this started:** This came out of an exploratory, AI-assisted session combining Python experiments with Lean 4 around a basic question in representation: when we encode systems in continuous vector spaces, when does a coupled algebraic rule stop factoring back into independent scalar switches?
 >
-> Reducing that question to a single polynomial on symmetric 3-tensors surfaced a sharp lower bound—formalized here in Lean 4—and a dimensional shift at dimension 45, where Euclidean Jordan algebras (the matrix algebras underlying quantum observables and Wishart statistics) lock into locally stable basins.
+> Symmetric matrices (two-way interactions) always diagonalize into independent modes; three-way interactions don't. Reducing the question to a single polynomial on symmetric 3-tensors surfaced a sharp lower bound, formalized here in Lean 4, and a dimensional shift at dimension 45, where Euclidean Jordan algebras (the matrix algebras underlying quantum observables and Wishart statistics) lock into locally stable basins.
 >
 > *Scope:* Results below are separated into kernel-checked Lean 4 proofs, short analytic derivations, numerical sweeps, open conjectures, and negative tests (including a bilinear-MLP probe), with Fox (`arXiv:2211.01073`) noted as the closest prior work.
 
@@ -24,9 +24,9 @@ Ask the simplest possible variational question: **what happens when you try to m
 
 where $`G_{ab} = \mathrm{tr}(M_a M_b)`$ is the flattening Gram matrix and $`h_a = \mathrm{tr}(M_a)`$ is the trace vector?
 
-The global zeros ($`\mathcal{L}(T) = 0`$) are completely classical: commuting symmetric matrices diagonalize simultaneously, so after an orthogonal rotation $T$ is **ODECO** (orthogonally decomposable)—just diagonal multiplication $`e_i \star e_j = \lambda_i \delta_{ij} e_i`$, i.e., independent scalar switches with zero cross-talk.
+The global zeros ($`\mathcal{L}(T) = 0`$) are completely classical: commuting symmetric matrices diagonalize simultaneously, so after an orthogonal rotation $T$ is **ODECO** (orthogonally decomposable). That is just diagonal multiplication $`e_i \star e_j = \lambda_i \delta_{ij} e_i`$, i.e., independent scalar switches with zero cross-talk.
 
-Wait until the dimension reaches $m = 45$, though, and something unexpected locks in. The $`9 \times 9`$ real symmetric matrices $`\mathrm{Sym}(9, \mathbb{R})`$ under the Jordan anticommutator $`X \circ Y = \frac{1}{2}(XY + YX)`$—one of the exact observable algebras classified by Jordan, von Neumann, and Wigner—freeze into a **strict Morse–Bott local minimum** sitting at strictly positive curvature, surrounded by an energy barrier on every normal direction.
+Wait until the dimension reaches $m = 45$, though, and something unexpected locks in. The $`9 \times 9`$ real symmetric matrices $`\mathrm{Sym}(9, \mathbb{R})`$ under the Jordan anticommutator $`X \circ Y = \frac{1}{2}(XY + YX)`$ (one of the observable algebras classified by Jordan, von Neumann, and Wigner) freeze into a **strict Morse–Bott local minimum** at strictly positive curvature, surrounded by an energy barrier on every normal direction.
 
 This post documents what happened when we stopped philosophizing about that observation and tried to falsify every piece of it. Several of our cleanest intuitions died on contact with code. What survived is much smaller, tighter, and cleaner than where we started.
 
@@ -51,14 +51,14 @@ Just like in Riemannian geometry, the quartic energy $`\mathcal{L}(T)`$ splits o
 \mathcal{L}(T) = \tfrac{1}{2}\lVert W\rVert_F^2 + \frac{2}{m-2}\lVert \mathrm{Ric}_0\rVert_F^2 + \frac{1}{m(m-1)}\bigl(\lVert h\rVert^2 - \lVert T\rVert_F^2\bigr)^2.
 ```
 
-We formalized this identity and five consequences in Lean 4 (`v4.36.0` + Mathlib) under [`lean/Statement.lean`](lean/Statement.lean)—all verified by `lake env lean Audit.lean` with zero `sorry` and strictly the standard axioms `[propext, Classical.choice, Quot.sound]`:
+We formalized this identity and five consequences in Lean 4 (`v4.36.0` + Mathlib) under [`lean/Statement.lean`](lean/Statement.lean), all verified by `lake env lean Audit.lean` with zero `sorry` and strictly the standard axioms `[propext, Classical.choice, Quot.sound]`:
 
-1. `main_weyl_ricci_scalar` — the exact three-term decomposition above for every $`m \ge 3`$.
-2. `main_dim_two_identity_and_bounds` — for $m = 2$, $`\mathcal{L}(T) = \frac{1}{2}(\lVert T\rVert_F^2 - \lVert h\rVert^2)^2`$, bounded by $`\frac{1}{2}`$ overall and $`\frac{1}{18}`$ when $`\lVert h\rVert^2 \ge \lVert T\rVert_F^2`$ (where the univariate Gaussian $`\mathcal{N}(\mu, \sigma^2)`$ sits at $`\lVert h\rVert^2 / \lVert T\rVert_F^2 = 9/7`$).
-3. `main_harmonic_bounds` — whenever $T$ is harmonic ($`h = 0`$, $`m \ge 2`$), $`\mathcal{L}(T) \ge \frac{1}{m-1}\lVert G\rVert_F^2 \ge \frac{1}{m(m-1)}\lVert T\rVert_F^4`$.
-4. `main_simplex_attainment` — the centered regular $m$-simplex cubic hits exact equality.
-5. `main_harmonic_rigidity` — **only** positive scalar multiples of centered regular $m$-simplex cubics attain the harmonic floor (every equality case lifts to a flat ODECO tensor on $`\mathbb{R}^{m+1}`$).
-6. `main_lorentzian_twin` — for every $`m \ge 2`$, $`2x_0^3 + 3x_0 \sum_{i \ge 1} x_i^2`$ has opposite-sign constant curvature ($`\lVert h\rVert^2 > \lVert T\rVert_F^2`$) and hits the scalar-gap bound with $`W = \mathrm{Ric}_0 = 0`$.
+1. `main_weyl_ricci_scalar`: the exact three-term decomposition above for every $`m \ge 3`$.
+2. `main_dim_two_identity_and_bounds`: for $m = 2$, $`\mathcal{L}(T) = \frac{1}{2}(\lVert T\rVert_F^2 - \lVert h\rVert^2)^2`$, bounded by $`\frac{1}{2}`$ overall and $`\frac{1}{18}`$ when $`\lVert h\rVert^2 \ge \lVert T\rVert_F^2`$ (where the univariate Gaussian $`\mathcal{N}(\mu, \sigma^2)`$ sits at $`\lVert h\rVert^2 / \lVert T\rVert_F^2 = 9/7`$).
+3. `main_harmonic_bounds`: whenever $T$ is harmonic ($`h = 0`$, $`m \ge 2`$), $`\mathcal{L}(T) \ge \frac{1}{m-1}\lVert G\rVert_F^2 \ge \frac{1}{m(m-1)}\lVert T\rVert_F^4`$.
+4. `main_simplex_attainment`: the centered regular $m$-simplex cubic hits exact equality.
+5. `main_harmonic_rigidity`: **only** positive scalar multiples of centered regular $m$-simplex cubics attain the harmonic floor (every equality case lifts to a flat ODECO tensor on $`\mathbb{R}^{m+1}`$).
+6. `main_lorentzian_twin`: for every $`m \ge 2`$, $`2x_0^3 + 3x_0 \sum_{i \ge 1} x_i^2`$ has opposite-sign constant curvature ($`\lVert h\rVert^2 > \lVert T\rVert_F^2`$) and hits the scalar-gap bound with $`W = \mathrm{Ric}_0 = 0`$.
 
 *(Caveat: we have not yet audited Fox `arXiv:2211.01073` line-by-line, so treat `lean/` as a machine-checked foundation rather than a formal novelty claim on the curvature splitting itself.)*
 
@@ -68,12 +68,12 @@ We formalized this identity and five consequences in Lean 4 (`v4.36.0` + Mathlib
 
 Because a gated bilinear MLP $`f(x) = D((Wx) \odot (Vx))`$ is literally a 3-tensor, our first applied bet was straight out of mechanistic interpretability: train tiny bilinear MLPs with `AdamW` on sparse superposition and group multiplication ($`\mathbb{Z}_{17}`$, $`S_4`$), drop their learned 3-tensors into the curvature probe (together with a normalized Jordan defect $`\mathcal{J}(T)`$ measuring $`\lVert [M_x, M_{x \star x}]\rVert_F / \lVert M_x M_{x \star x}\rVert_F`$ over random Gaussian $x$), and see if networks settle onto either the Weyl-flat regular simplex or a Jordan algebra.
 
-The probe worked blindly—trained unconstrained from scratch on random orthogonal rotations $`Q \in O(m)`$, it recovered ODECO, `Sym(3)`, `Sym(4)`, regular simplices, and `SU(3)` $`d_{abc}`$ to `rel_mse = 0.000` (`J_def = 0.000` on `Sym(3, 4)`). The hypothesis itself **failed cleanly** ([`bilinear_mlp/`](bilinear_mlp/)):
+The probe worked blindly. Trained unconstrained from scratch on random orthogonal rotations $`Q \in O(m)`$, it recovered ODECO, `Sym(3)`, `Sym(4)`, regular simplices, and `SU(3)` $`d_{abc}`$ to `rel_mse = 0.000` (`J_def = 0.000` on `Sym(3, 4)`). The hypothesis itself **failed cleanly** ([`bilinear_mlp/`](bilinear_mlp/)):
 
 ![Bilinear MLP falsification: ReLU superposition jump at N = m + 1 and untied group grokking staying far from Jordan](figures/04_bilinear_mlp_falsification.png)
 
 - **Group multiplication never becomes Jordan, even after grokking to 100% test accuracy.** Untied cross-slot runs on $`\mathbb{Z}_{17}`$ ($`m = 18`$) and $`S_4`$ ($`m = 24`$) hit `te = 1.00`, while `J_def` rose *above* the Gaussian null (`1.38 → 7.32 → 3.07` for $`\mathbb{Z}_{17}`$; `1.31 → 2.65` for $`S_4`$). Tying input and output embeddings into one metric space ($`U = E^\top`$) did snap $`\lVert h\rVert^2`$ onto the scalar-flat surface (`1.02–1.26`) and reduced rank-adjusted curvature `L · r_G` by `10.8×` on $`\mathbb{Z}_{17}`$ and `4.2×` on $`S_4`$, yet curvature remained ~90% Weyl with `J_def = 1.41–2.91`. Whitening the embedding covariance didn't rescue it either. Cross-entropy constrains discrete group-element margins, not polynomial identities across all of $`\mathbb{R}^m`$.
-- **Sparse ReLU superposition ignores the regular simplex.** Linear readouts at $m = 6$ hit the Eckart–Young rank ceiling $(N - m)/N$ (`0.143, 0.250, 0.500`). Adding a ReLU readout shattered that ceiling right at $N = m + 1 = 7$ (`mse = 0.012`), not by settling onto the symmetric regular 6-simplex (`L/null = 0.254`), but via an abrupt **symmetry-breaking phase flip** out of ODECO (`sym: 0.975 → 0.559`, `L/null: 0.104 → 1.679`). Forcing $T$ to remain totally symmetric stalled at `mse = 0.187` at $N = 7$—unconstrained training exploits non-symmetric cancellation between inputs and output.
+- **Sparse ReLU superposition ignores the regular simplex.** Linear readouts at $m = 6$ hit the Eckart–Young rank ceiling $(N - m)/N$ (`0.143, 0.250, 0.500`). Adding a ReLU readout shattered that ceiling right at $N = m + 1 = 7$ (`mse = 0.012`), not by settling onto the symmetric regular 6-simplex (`L/null = 0.254`), but via an abrupt **symmetry-breaking phase flip** out of ODECO (`sym: 0.975 → 0.559`, `L/null: 0.104 → 1.679`). Forcing $T$ to remain totally symmetric stalled at `mse = 0.187` at $N = 7$, showing that unconstrained training exploits non-symmetric cancellation between inputs and output.
 
 That ReLU flip at $N = m + 1$ is a neat small curiosity in its own right, but it has nothing to do with Jordan algebras. We dropped the ML pitch and went back to the underlying variational landscape.
 
@@ -103,7 +103,7 @@ A second short calculation ([Appendix B](#appendix-b-parameter-invariance-of-the
 \lambda_{[6]}(T) = \frac{\beta c^2}{2}\!\left(n - 4 - \frac{4}{\beta}\right).
 ```
 
-That single line forces instability whenever $`n < n_\star(\beta) = 4 + 4/\beta`$ and marginality at $`n = n_\star(\beta)`$ across the entire $`(\alpha, \gamma)`$ plane and every trace deformation $(a, b)$—including fixed-$`\lVert h\rVert^2`$ and fixed-$`\mathrm{Ric}_0`$ slices. Plugging $`n_\star(\beta)`$ into $`m = n + \frac{\beta}{2}n(n-1)`$ gives the critical dimension
+That single line forces instability whenever $`n < n_\star(\beta) = 4 + 4/\beta`$ and marginality at $`n = n_\star(\beta)`$ across the entire $`(\alpha, \gamma)`$ plane and every trace deformation $(a, b)$, including fixed-$`\lVert h\rVert^2`$ and fixed-$`\mathrm{Ric}_0`$ slices. Plugging $`n_\star(\beta)`$ into $`m = n + \frac{\beta}{2}n(n-1)`$ gives the critical dimension
 
 ```math
 m_\star(\beta) = 6\beta + 18 + \frac{12}{\beta},
@@ -129,11 +129,11 @@ Using a matrix-free Hessian that applies the $`K_4`$ symmetry identity $`\mathrm
 
 ## 4. Searching for non-Jordan minima (and getting ambushed at `n = 15`)
 
-Once Jordan algebras freeze at $`m \ge 45`$, the natural question is whether they are special—or merely the first entry in a crowded zoo of stable axial, Ising, Griess, and combinatorial algebras:
+Once Jordan algebras freeze at $`m \ge 45`$, the natural question is whether they are special, or merely the first entry in a crowded zoo of stable axial, Ising, Griess, and combinatorial algebras:
 
 - **Matsuo / Ising algebras $`M_\eta(S_n)`$** (Panel B above, [`algebra_phases/probe_candidates.py`](algebra_phases/probe_candidates.py)): At $n = 10$ ($`m = 45`$), $`\mathcal{L}(\eta)`$ rises from `0` (ODECO, $`\eta = 0`$) smoothly past the Ising fusion value ($`\eta = 1/4`$) over a barrier near $`\eta \approx 0.35`$, then drops straight into exact `Sym(9, ℝ)` ($`\eta = 1/2`$). Optimizing over the *entire* 8-dimensional $`S_n`$-invariant slice of $`\mathrm{Sym}^3(\mathbb{R}^{\binom{n}{2}})`$ (by Palais's Principle of Symmetric Criticality), extra discrete `aut = 0` saddles show up only at $n = 6, 7$. For $n = 8, 9, 10, 11$, every nonzero critical point we found enhanced symmetry spontaneously from discrete $`S_n`$ to continuous $O(n-1)$ deformed `Sym(n-1, ℝ)`.
 - **Unitalized Norton (Griess-type) algebras $`\mathbb{R}\cdot 1 \oplus V`$ and direct sums:** `Hamming H(2, 4..8)` ($`m = 10..50`$, `λ_min / L ≈ −7.25` to `−8.09`), `Petersen V₅` (`−11.68`), `Clebsch V₁₀` (`−11.21`), `Paley P(13, 17, 29)`, and `Hoffman–Singleton V₂₁, V₂₈` all stayed strongly unstable saddles (`Schläfli V₆` has a vanishing Norton product; `Paley P(37..61)`, `Schläfli V₂₀`, `Sp(6,2)`, and `STS(9)` are not ambiently critical in the 1-cubic ansatz). Direct sums $`k\,\mathrm{Sym}(n)`$ simply divide `λ_min` by $k$, never stabilizing sub-threshold blocks.
-- **The dramatic near-miss — `Triang T(n) = ℝ·1 ⊕ [n−2, 2]`** (hollow zero-row-sum symmetric $`n \times n`$ matrices, discrete symmetry `aut = 0`, non-Jordan `J_def ≈ 0.21–0.24`, dimension $`m = \frac{(n-1)(n-2)}{2} = \dim \mathrm{Sym}(n-2)`$): Blending compressed matrix multiplication $`\mathrm{tr}(X^3)`$ with a small negative entrywise cube $`\sum X_{ij}^3`$ (`sch/mat` shrinking smoothly from `-0.2313` at $n = 7$ to `-0.0155` at $n = 17$) gave an ambient critical branch whose smallest eigenvalue raced straight toward zero: `-9.08 L` ($`n=7`$), `-6.06 L` ($`8`$), `-4.36 L` ($`9`$), `-3.27 L` ($`10`$), `-2.48 L` ($`11`$), `-1.85 L` ($`12`$), `-1.15 L` ($`13`$), `-0.60 L` ($`14`$). A straight-line extrapolation pointed directly at a discrete, non-Jordan local minimum by $n = 15$ ($`m = 91`$).
+- **The dramatic near-miss (`Triang T(n) = ℝ·1 ⊕ [n−2, 2]`):** Hollow zero-row-sum symmetric $`n \times n`$ matrices (discrete symmetry `aut = 0`, non-Jordan `J_def ≈ 0.21–0.24`, dimension $`m = \frac{(n-1)(n-2)}{2} = \dim \mathrm{Sym}(n-2)`$). Blending compressed matrix multiplication $`\mathrm{tr}(X^3)`$ with a small negative entrywise cube $`\sum X_{ij}^3`$ (`sch/mat` shrinking smoothly from `-0.2313` at $n = 7$ to `-0.0155` at $n = 17$) gave an ambient critical branch whose smallest eigenvalue raced straight toward zero: `-9.08 L` ($`n=7`$), `-6.06 L` ($`8`$), `-4.36 L` ($`9`$), `-3.27 L` ($`10`$), `-2.48 L` ($`11`$), `-1.85 L` ($`12`$), `-1.15 L` ($`13`$), `-0.60 L` ($`14`$). A straight-line extrapolation pointed directly at a discrete, non-Jordan local minimum by $n = 15$ ($`m = 91`$).
 
 Pushing the matrix-free Hessian out to $n = 17$ ($`m = 120`$, ambient dimension $`D = 295{,}240`$, [`algebra_phases/probe_triang.py`](algebra_phases/probe_triang.py)) exposed a twist:
 
@@ -144,7 +144,7 @@ The dominant trace-free (`dh_V = 0`) mode really *did* march straight past zero 
 1. A trace-coupled mode (`dh_V ≈ 0.003–0.009`) flattening at `-0.2422 L` ($`n=14`$) → `-0.2283 L` ($`15`$) → `-0.2188 L` ($`16`$) → `-0.2114 L` ($`17`$).
 2. A tiny secondary cluster scaling closely like $`-3.5\,\mathcal{L}/n^2`$: `-0.0203 L` ($`14`$) → `-0.0164 L` ($`15`$) → `-0.0139 L` ($`16`$) → `-0.0122 L` ($`17`$).
 
-Perturbing `±0.02` along the lowest two unstable eigenvectors and running L-BFGS-B sent **20 / 20** runs across $T(11..15)$—including all `4 / 4` runs off $T(15)$'s newly dominant `-0.2283 L` mode—straight back to ODECO ($`\mathcal{L} = 0`$, $`h^2 \approx 1.000`$, `J_def = 0.000`). So through $`D = 295{,}240`$, no non-Jordan, non-classical local minimum has materialized.
+Perturbing `±0.02` along the lowest two unstable eigenvectors and running L-BFGS-B sent **20 / 20** runs across $T(11..15)$, including all `4 / 4` runs off $T(15)$'s newly dominant `-0.2283 L` mode, straight back to ODECO ($`\mathcal{L} = 0`$, $`h^2 \approx 1.000`$, `J_def = 0.000`). So through $`D = 295{,}240`$, no non-Jordan, non-classical local minimum has materialized.
 
 ---
 
@@ -152,8 +152,8 @@ Perturbing `±0.02` along the lowest two unstable eigenvectors and running L-BFG
 
 Can you deform $`(\alpha, \gamma)`$ to eliminate the `Sym(9, ℝ)` trap while keeping $`\mathcal{L}_{\alpha,\gamma} > 0`$ off ODECO?
 
-- **Wrong guess:** Because `Sym(9, ℝ)` sits at $`\lVert h\rVert^2 = 1.786`$ (and `2.151` once deformed under $`\mathcal{L}`$) while spending only `3.6%` of its energy in the scalar term, we guessed that cranking up $`\gamma`$ to pin $`\lVert h\rVert^2 = 1`$ would crush the trap. It did the opposite: at $`\gamma = 1.0`$, `Sym(9, ℝ)` grew *slightly more* stable (`λ_min: +3.864e-3 → +4.185e-3`), and Appendix B shows why—$`\lambda_{[6]}`$ does not even see $`\gamma`$.
-- **Software bug masquerading as physics:** Sweeping the traceless-Ricci weight $`\alpha`$ downward initially made `Sym(8, 9)` vanish abruptly between `0.50×` and `0.80× α_std`. Cross-checking against the exact closed-form reduced polynomial on $(a, b, c)$ exposed a bug in the exploratory helper `coeff_rs`: leaving `gamma=None` zeroed the *offset* `c_s = 0` instead of holding `gamma = γ_std` fixed, silently shifting the effective scalar weight to $`\gamma_{\mathrm{eff}} = \gamma_{\mathrm{std}} + (\alpha - \alpha_{\mathrm{std}})/m`$—which hits zero right at `0.511364× α_std` on `Sym(9)`. (Fixed and regression-tested in [`algebra_phases/core.py`](algebra_phases/core.py).)
+- **Wrong guess:** Because `Sym(9, ℝ)` sits at $`\lVert h\rVert^2 = 1.786`$ (and `2.151` once deformed under $`\mathcal{L}`$) while spending only `3.6%` of its energy in the scalar term, we guessed that cranking up $`\gamma`$ to pin $`\lVert h\rVert^2 = 1`$ would crush the trap. It did the opposite: at $`\gamma = 1.0`$, `Sym(9, ℝ)` grew *slightly more* stable (`λ_min: +3.864e-3 → +4.185e-3`), and Appendix B shows why: $`\lambda_{[6]}`$ does not even see $`\gamma`$.
+- **Software bug masquerading as physics:** Sweeping the traceless-Ricci weight $`\alpha`$ downward initially made `Sym(8, 9)` vanish abruptly between `0.50×` and `0.80× α_std`. Cross-checking against the exact closed-form reduced polynomial on $(a, b, c)$ exposed a bug in the exploratory helper `coeff_rs`: leaving `gamma=None` zeroed the *offset* `c_s = 0` instead of holding `gamma = γ_std` fixed, silently shifting the effective scalar weight to $`\gamma_{\mathrm{eff}} = \gamma_{\mathrm{std}} + (\alpha - \alpha_{\mathrm{std}})/m`$, which hits zero right at `0.511364× α_std` on `Sym(9)`. (Fixed and regression-tested in [`algebra_phases/core.py`](algebra_phases/core.py).)
 
 Holding $`\gamma = g_m / (m(m-1))`$ genuinely fixed ([`algebra_phases/alpha_bifurcation.py`](algebra_phases/alpha_bifurcation.py)) gave a much cleaner result:
 
@@ -167,7 +167,7 @@ Holding $`\gamma = g_m / (m(m-1))`$ genuinely fixed ([`algebra_phases/alpha_bifu
 
 (`1/5` at $`\gamma_{\mathrm{std}}`$, `1/4` at $`\gamma_\star`$, approaching `1/2` as $`g_m \to \infty`$).
 
-**2. Ambient instability strikes even earlier (Panel B).** On `Sym(9, ℝ)` ($`m = 45`$), $`\lambda_{[6]}`$ stays flat and positive right up to the `0.1765×` fold, yet a *different* normal mode plunges negative just beforehand (`+3.818e-3` at `0.25×` → `-1.239e-2` at `0.18×`). At fixed $`\gamma = 1.0`$ ($`h^2 \approx 1`$), the fold disappears—the branch shrinks smoothly toward $`c \to 0`$ as $`\alpha \to 0`$—yet the same kind of ambient instability still turns `Sym(9, ℝ)` into a saddle between `0.50×` (`+4.128e-3`) and `0.25×` (`-2.392e-2`).
+**2. Ambient instability strikes even earlier (Panel B).** On `Sym(9, ℝ)` ($`m = 45`$), $`\lambda_{[6]}`$ stays flat and positive right up to the `0.1765×` fold, yet a *different* normal mode plunges negative just beforehand (`+3.818e-3` at `0.25×` → `-1.239e-2` at `0.18×`). At fixed $`\gamma = 1.0`$ ($`h^2 \approx 1`$), the fold disappears (the branch shrinks smoothly toward $`c \to 0`$ as $`\alpha \to 0`$), yet the same kind of ambient instability still turns `Sym(9, ℝ)` into a saddle between `0.50×` (`+4.128e-3`) and `0.25×` (`-2.392e-2`).
 
 **3. Real basin, vanishing fractional volume (Panel C).** Perturbing exact `Sym(9, ℝ)` ($`D = 16{,}215`$) by a random orthogonal angle $`\theta`$ traps `4/4` L-BFGS runs out to $`\theta = 0.20\text{ rad}`$ (`~11.5°`) and `0/4` at $`\theta = 0.30\text{ rad}`$ under both $`\mathcal{L}_{\mathrm{std}}`$ and $`\mathcal{L}_\star`$. Dropping $`\alpha`$ to `0.15× α_std` (still strictly positive-definite on $`(W, \mathrm{Ric}_0, S)`$) traps `0/4` runs even at $`\theta = 0.05\text{ rad}`$ (`~2.9°`). Yet from generic initializations, the basin is astronomically narrow in volume: across **98 / 98** random and trace-biased starts ($`m = 8..64`$, up to $`D = 45{,}760`$; `data/random_basins.json` plus `check_bif_and_basins.py`), L-BFGS converged straight to ODECO without hitting a single Jordan or amorphous trap.
 
@@ -175,12 +175,12 @@ Holding $`\gamma = g_m / (m(m-1))`$ genuinely fixed ([`algebra_phases/alpha_bifu
 
 ## 6. Two open conjectures (and clear limits)
 
-What actually earns attention here is pure math / optimization theory—not a derivation of quantum mechanics, and not a practical speedup for L-BFGS (since random starts already miss `Sym(9)` cleanly):
+What actually earns attention here is pure math and optimization theory, not a derivation of quantum mechanics and not a practical speedup for L-BFGS (since random starts already miss `Sym(9)` cleanly):
 
 1. **Conjecture 1 (Variational JNW rigidity):** For $`\mathcal{L}(T)`$ (and $`\mathcal{L}_\star(T)`$) on $`S(\mathrm{Sym}^3(\mathbb{R}^m))`$, are ODECO tensors and (trace-deformed / undeformed) simple Euclidean Jordan algebras with $`n > 4 + 4/\beta`$ the *only* stable local minima? *(Wait-and-see: finite sweeps cannot rule out tiny-volume exotic islands, and `Triang T(n)`'s persistence at `−0.21 L` for large $`n`$ is still empirical.)*
 2. **Conjecture 2 (Low-$`\alpha`$ ODECO benignness):** For $`0 < \alpha < \frac{1}{5}\alpha_{\mathrm{std}}`$ and $`\gamma = \gamma_{\mathrm{std}}`$ (or $`\alpha`$ safely below the ambient non-`[6]` instability), does $`\mathcal{L}_{\alpha,\gamma}`$ become globally free of spurious local minima on $`S(\mathrm{Sym}^3(\mathbb{R}^m))`$ in every dimension $m$?
 
-If anything from the *process* stood out as much as the theorems, it was how relentlessly wrong unverified verbal prose was—predicting Jordan MLPs, predicting the wrong sign on $`\gamma`$, extrapolating `Triang T(n)` straight across zero past a hidden orthogonal mode, and momentarily celebrating a `0.5×` cutoff caused by `gamma=None`. Every real insight arrived only when a fast script or an exact cancellation refused to agree with the story.
+If anything from the *process* stood out as much as the theorems, it was how often unverified intuition missed the mark: predicting Jordan MLPs, predicting the wrong sign on $`\gamma`$, extrapolating `Triang T(n)` straight across zero past a hidden orthogonal mode, and momentarily treating a `0.5×` cutoff caused by `gamma=None` as a phase boundary. Every real insight arrived only when a fast script or an exact cancellation refused to agree with the story.
 
 ---
 

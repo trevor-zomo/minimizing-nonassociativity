@@ -4,7 +4,7 @@
 
 > **How this started:** This came out of an exploratory, AI-assisted session combining Python experiments with Lean 4 around a basic question in representation: when we encode systems in continuous vector spaces, when does a coupled algebraic rule stop factoring back into independent scalar switches?
 >
-> Reducing that question to a single polynomial on symmetric 3-tensors surfaced a sharp lower bound—formalized here in Lean 4—and a dimensional shift at dimension 45, where Euclidean Jordan algebras (the matrix algebras underlying quantum observables and Wishart statistics) lock into locally stable basins.
+> Symmetric matrices (two-way interactions) always diagonalize into independent modes; three-way interactions don't. Reducing the question to a single polynomial on symmetric 3-tensors surfaced a sharp lower bound, formalized here in Lean 4, and a dimensional shift at dimension 45, where Euclidean Jordan algebras (the matrix algebras underlying quantum observables and Wishart statistics) lock into locally stable basins.
 >
 > *Scope:* Results below are separated into kernel-checked Lean 4 proofs, short analytic derivations, numerical sweeps, open conjectures, and negative tests (including a bilinear-MLP probe), with Fox (`arXiv:2211.01073`) noted as the closest prior work.
 
@@ -22,7 +22,7 @@ At $`\alpha_{\mathrm{std}} = \frac{2}{m-2}`$ and $`\gamma_{\mathrm{std}} = \frac
 
 whose global zeros are orthogonally decomposable (**ODECO**) commutative associative algebras ($`e_i \star e_j = \delta_{ij} e_i`$). On any regular exponential family with Amari–Chentsov skewness tensor $C$ normalized to $`\lVert C\rVert_g = 1`$, $`\mathcal{L}(C) = 8\,\lVert R_{\text{Fisher}}\rVert_F^2`$ is proportional to the Fisher–Rao Kretschmann scalar and $`S_{\text{Fisher}} = \frac{1}{4}(1 - \lVert h\rVert^2)`$.
 
-Read the full narrative—including the wrong intuitions, the bug that created a fake cutoff, and the two short exact proofs—in **[POST.md](POST.md)**.
+Read the full narrative (including the wrong intuitions, the bug that created a fake cutoff, and the two short exact proofs) in **[POST.md](POST.md)**.
 
 ---
 
@@ -108,4 +108,4 @@ cd lean && lake build && lake env lean Audit.lean
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT (see [LICENSE](LICENSE)).
