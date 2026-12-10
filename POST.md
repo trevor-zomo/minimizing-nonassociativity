@@ -2,6 +2,12 @@
 
 *From a Lean 4 curvature identity through a falsified neural-network detour, a subtle software bug, and a three-line theorem about Euclidean Jordan algebras.*
 
+> **How this started:** This came out of an exploratory, AI-assisted session combining Python experiments with Lean 4 around a basic question in representation: when we encode systems in continuous vector spaces, when does a coupled algebraic rule stop factoring back into independent scalar switches?
+>
+> Reducing that question to a single polynomial on symmetric 3-tensors surfaced a sharp lower bound—formalized here in Lean 4—and a dimensional shift at dimension 45, where Euclidean Jordan algebras (the matrix algebras underlying quantum observables and Wishart statistics) lock into locally stable basins.
+>
+> *Scope:* Results below are separated into kernel-checked Lean 4 proofs, short analytic derivations, numerical sweeps, open conjectures, and negative tests (including a bilinear-MLP probe), with Fox (`arXiv:2211.01073`) noted as the closest prior work.
+
 ---
 
 Pick a totally symmetric 3-tensor $`T \in \mathrm{Sym}^3(\mathbb{R}^m)`$ of unit Frobenius norm $`\lVert T\rVert_F = 1`$. That single object defines a commutative multiplication on $`\mathbb{R}^m`$ with an invariant inner product:
