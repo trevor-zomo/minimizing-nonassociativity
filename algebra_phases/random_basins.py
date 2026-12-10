@@ -48,10 +48,20 @@ def main() -> None:
     ap.add_argument("--alpha-mult", type=float, default=1.0)
     ap.add_argument("--gamma-mult", type=float, default=1.0)
     ap.add_argument("--trace-mix", type=float, default=0.0)
+    ap.add_argument("--suite-m45", action="store_true", help="Run m=45 unbiased + trace-biased (mix=0.35) suite across L_std, L_star, and 0.15x alpha_std.")
     ap.add_argument("--out", type=str, default="random_basins_custom.json")
     args = ap.parse_args()
-    out = {str(m): run_sweep(m, args.seeds, args.alpha_mult, args.gamma_mult, args.trace_mix) for m in args.ms}
     DATA_DIR.mkdir(parents=True, exist_ok=True)
+    if args.suite_m45:
+        suite = {}
+        for label, am, gm in [("L_std", 1.0, 1.0), ("L_star", 1.0, 1.5), ("low_alpha_0.15x", 0.15, 1.0)]:
+            suite[label] = {
+                "unbiased": run_sweep(45, args.seeds, am, gm, trace_mix=0.0),
+                "trace_mix_0.35": run_sweep(45, args.seeds, am, gm, trace_mix=0.35),
+            }
+        (DATA_DIR / "random_basins_m45.json").write_text(json.dumps({"m": 45, "seeds_per_cell": args.seeds, "runs": suite}, indent=2) + "\n")
+        return
+    out = {str(m): run_sweep(m, args.seeds, args.alpha_mult, args.gamma_mult, args.trace_mix) for m in args.ms}
     (DATA_DIR / args.out).write_text(json.dumps(out, indent=2) + "\n")
 
 

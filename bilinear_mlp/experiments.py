@@ -590,7 +590,7 @@ def main():
             pt["L_over_null"] = pt["L"] / null_map[m]["L"]
         grok_trajs[key] = traj
 
-    out_path = Path(__file__).parent / "results.json"
+    out_path = Path(__file__).resolve().parent.parent / "data" / "bilinear_results.json"
     with out_path.open("w") as f:
         json.dump({"null": null_map, "landmarks": landmarks, "results": results, "grok": grok_trajs}, f, indent=2)
 

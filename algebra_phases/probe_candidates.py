@@ -1,6 +1,6 @@
-"""Palais-symmetric critical-point search on the 8-dimensional S_n-invariant subspace of
-Sym^3(R^{C(n,2)}) (covering all Matsuo / Ising deformations of M_eta(S_n)) plus
-unitalized Norton (Griess-type) algebras R*1 (+) V for Hamming, Paley, and exceptional SRGs."""
+"""Palais-symmetric BFGS search for slice-local minima in the 8-dimensional S_n-invariant
+subspace of Sym^3(R^{C(n,2)}) (covering all Matsuo / Ising deformations of M_eta(S_n))
+plus unitalized Norton (Griess-type) algebras R*1 (+) V for Hamming, Paley, and exceptional SRGs."""
 
 from __future__ import annotations
 
@@ -76,7 +76,7 @@ def optimize_in_basis(basis: list[np.ndarray], n_restarts: int = 20, seeds: list
         u = res.x / np.linalg.norm(res.x)
         T = np.tensordot(u, B_arr, axes=([0], [0]))
         val, g = loss_and_grad(T)
-        if val < 1e-10 or float(np.linalg.norm(g - 4.0 * val * T)) > 1e-7:
+        if val < 1e-6 or float(np.linalg.norm(g - 4.0 * val * T)) > 1e-7:
             continue
         h = np.einsum("abb->a", T)
         h2 = float(np.dot(h, h))
@@ -222,7 +222,7 @@ def main() -> None:
         for Tc in sols:
             st = riemannian_stats(Tc)
             fsh = FastSphereHessian(Tc, shift=1.0)
-            ev = fsh.smallest_normal_eigs(k=4, tol=1e-6)
+            ev = fsh.smallest_normal_eigs(k=4, tol=1e-6, maxiter=2000, ncv=32)
             row = {"n": n, "m": st["m"], "basis_dim": len(basis), "L": st["L"], "h2": st["h2"], "J_def": st["J_def"], "dim_aut": fsh.dim_aut, "lam_min": float(ev[0])}
             out["sn_johnson_8d"].append(row)
             print(f"S_{n:2d} J({n},2) m={st['m']:2d} | L={st['L']:.6f} h2={st['h2']:.4f} aut={fsh.dim_aut:2d} lam_min={ev[0]:+.4e}")
@@ -237,7 +237,7 @@ def main() -> None:
         for Tc in sols:
             st = riemannian_stats(Tc)
             fsh = FastSphereHessian(Tc, shift=1.0)
-            ev = fsh.smallest_normal_eigs(k=4, tol=1e-6)
+            ev = fsh.smallest_normal_eigs(k=4, tol=1e-6, maxiter=2000, ncv=32)
             row = {"name": name, "m": st["m"], "L": st["L"], "h2": st["h2"], "dim_aut": fsh.dim_aut, "lam_min": float(ev[0]), "lam_over_L": float(ev[0] / st["L"])}
             out["srg_norton"].append(row)
             print(f"{name:22s} m={st['m']:2d} | L={st['L']:.6f} aut={fsh.dim_aut:2d} lam/L={ev[0]/st['L']:+.3f}")

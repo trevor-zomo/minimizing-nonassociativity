@@ -132,7 +132,7 @@ def fold_alpha_mult(n: int, beta: int, gm: float) -> tuple[float, float]:
     kappa = (n - 2.0) * (beta * n + 4.0) / (4.0 * n)
     I0 = float(z[1] ** 2 + 3.0 * d * z[0] ** 2 + d * kappa)
     h2 = float((z[1] + d * z[0]) ** 2 / I0)
-    return float(am), h2
+    return max(0.0, float(am)), h2
 
 
 def verify_reduced_formula() -> None:
@@ -184,6 +184,8 @@ def sym9_ambient_scan() -> dict:
             out.append({
                 "alpha_mult": am,
                 "L": fsh.val,
+                "grad_r": fsh.grad_r,
+                "dim_aut": fsh.dim_aut,
                 "h2": fsh.h2,
                 "c_frac": ns2 / n2,
                 "lam_min": float(ev[0]),
@@ -206,15 +208,17 @@ def sym9_basin_radius(n_trials: int = 4) -> dict:
     u_exact = pack(T0 / np.linalg.norm(T0))
     rng = np.random.default_rng(77)
     thetas = [0.05, 0.10, 0.15, 0.20, 0.30, 0.45]
-    out: dict[str, dict] = {"thetas": thetas, "trials": n_trials, "curves": {}}
+    out: dict[str, dict] = {"thetas": thetas, "trials": n_trials, "curves": {}, "trapped_max_grad_r": {}}
     for label, alp, gam in [
         ("L_std", a_std, g_std),
         ("L_star", a_std, 1.5 * g_std),
         ("low_alpha_0.15x", 0.15 * a_std, g_std),
     ]:
         counts = []
+        max_grs = []
         for th in thetas:
             trapped = 0
+            mgr = 0.0
             for _ in range(n_trials):
                 z = rng.standard_normal(D)
                 z -= float(np.dot(z, u_exact)) * u_exact
@@ -230,9 +234,13 @@ def sym9_basin_radius(n_trials: int = 4) -> dict:
                 res = minimize(fj, v0, jac=True, method="L-BFGS-B", options={"maxiter": 350, "ftol": 0.0, "gtol": 1e-8, "maxcor": 20})
                 if res.fun > 1e-4:
                     trapped += 1
+                    uv = res.x / np.linalg.norm(res.x)
+                    mgr = max(mgr, float(np.linalg.norm(fj(uv)[1])))
             counts.append(trapped)
+            max_grs.append(mgr if trapped else None)
         out["curves"][label] = counts
-        print(f"  basin {label:16s}: {dict(zip(thetas, counts))}")
+        out["trapped_max_grad_r"][label] = max_grs
+        print(f"  basin {label:16s}: {dict(zip(thetas, counts))} max_grad_r={max_grs}")
     return out
 
 

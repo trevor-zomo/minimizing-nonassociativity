@@ -80,6 +80,8 @@ def coeff_rs(m: int, alpha: float | None, gamma: float | None) -> tuple[float, f
     Passing None defaults that specific weight independently to its standard value
     alpha_std = 2 / (m - 2) or gamma_std = 1 / (m * (m - 1)).
     """
+    if m < 3:
+        raise ValueError(f"Weyl-Ricci-scalar weights (alpha, gamma) require m >= 3, got m={m}")
     a_std = 2.0 / (m - 2)
     g_std = 1.0 / (m * (m - 1))
     a_eff = a_std if alpha is None else float(alpha)
@@ -139,6 +141,8 @@ def riemannian_stats(T: np.ndarray, alpha: float | None = None, gamma: float | N
     h2 = float(np.dot(h, h))
     B = np.einsum("abc,c->ab", T, h)
     R = B - G
+    if m < 3:
+        raise ValueError(f"riemannian_stats Weyl splitting requires m >= 3, got m={m}")
     ric0_sq = max(0.0, float(np.sum(R * R)) - (h2 - 1.0) ** 2 / m)
     f_scal_e = (h2 - 1.0) ** 2 / (m * (m - 1))
     f_ric_e = (2.0 / (m - 2)) * ric0_sq
@@ -311,17 +315,29 @@ class FastSphereHessian:
             return (np.array([]), np.zeros((self.D, 0))) if return_vecs else np.array([])
         k_use = min(k, max(1, n_norm - 1))
 
+        # Shift spectrum away from zero so ARPACK's relative residual check |r| <= tol * |lambda|
+        # does not stall at marginal critical points (lambda_min = 0).
+        eig_bias = 0.5
         def mv(v: np.ndarray) -> np.ndarray:
             Vp, rad, orb_T = self.project_tangent_tensor(unpack(v, self.m))
             hv_p, _, _ = self.project_tangent_tensor(self.raw_hvp_tensor(Vp))
-            return pack(hv_p + self.shift * (rad * self.T + orb_T))
+            return pack(hv_p + eig_bias * Vp + (self.shift + eig_bias) * (rad * self.T + orb_T))
 
         if self.D <= 180:
             eye = np.eye(self.D)
             H = np.column_stack([mv(eye[:, i]) for i in range(self.D)])
             evals, evecs = np.linalg.eigh(0.5 * (H + H.T))
+            evals = evals - eig_bias
             m_ret = min(k, n_norm)
-            return (evals[:m_ret], evecs[:, :m_ret]) if return_vecs else evals[:m_ret]
+            vals, vecs = evals[:m_ret], evecs[:, :m_ret]
+            assert float(vals[-1]) < self.shift - 1e-6, (
+                f"Dense eigensolve hit orbit shift ({vals[-1]:.4f} >= {self.shift:.4f}); pass a larger shift"
+            )
+            for col in range(vecs.shape[1]):
+                _, rad, orb_T = self.project_tangent_tensor(unpack(vecs[:, col], self.m))
+                leak = float(np.sqrt(rad * rad + np.sum(orb_T * orb_T)))
+                assert leak < 1e-5, f"Orbit leakage detected: {leak:.2e}"
+            return (vals, vecs) if return_vecs else vals
 
         op = LinearOperator((self.D, self.D), matvec=mv, dtype=np.float64)
         rng = np.random.default_rng(seed)
@@ -330,6 +346,7 @@ class FastSphereHessian:
         v0 /= np.linalg.norm(v0)
         ncv_use = min(self.D, max(28, 3 * k_use + 8)) if ncv is None else min(self.D, ncv)
         vals, vecs = eigsh(op, k=k_use, which="SA", v0=v0, tol=tol, maxiter=maxiter, ncv=ncv_use)
+        vals = vals - eig_bias
         order = np.argsort(vals)
         vals, vecs = vals[order], vecs[:, order]
         for col in range(vecs.shape[1]):

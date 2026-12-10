@@ -411,7 +411,7 @@ def main():
     print(f"\n=== 4. HIGH-DIM LANDMARK Jordan Sym(9) (m=45) ===")
     print(f"  h^2={st_s9['h2']:.3f} L={st_s9['L']:.6f} L/null={st_s9['L_over_null']:.4f} (W={st_s9['f_weyl']:.3f}, R={st_s9['f_ric']:.3f}, s={st_s9['f_scalar']:.3f}) J_def={st_s9['jordan_defect']:.6f}")
 
-    out_path = Path(__file__).parent / "controls_results.json"
+    out_path = Path(__file__).resolve().parent.parent / "data" / "bilinear_controls_results.json"
     with out_path.open("w") as f:
         json.dump({"superpos": sup_out, "sa_group": sa_out, "grok": grok_out, "sym9_m45": st_s9}, f, indent=2)
 

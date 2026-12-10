@@ -71,7 +71,7 @@ def analyze_tensor(A: np.ndarray, n_jordan_samples: int = 96, seed: int = 0) -> 
 
     I = np.eye(m)
     const_curv = np.einsum("ai,bj->abij", I, I) - np.einsum("aj,bi->abij", I, I)
-    ric = np.einsum("abab->b", np.zeros((1, 1, 1, 1))) if False else np.einsum("a,aij->ij", h, T) - G
+    ric = np.einsum("a,aij->ij", h, T) - G
     ric0 = ric - (s / m) * I
 
     scalar_part = (s * s) / (m * (m - 1.0))

@@ -10,6 +10,3 @@ dependencies = [
     "scipy>=1.14",
     "matplotlib>=3.9",
 ]
-
-[project.optional-dependencies]
-mlp = ["torch>=2.2"]
