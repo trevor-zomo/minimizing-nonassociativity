@@ -13,10 +13,10 @@ Pick a totally symmetric 3-tensor $`T \in \mathrm{Sym}^3(\mathbb{R}^m)`$ of unit
 Ask the simplest possible variational question: **what happens when you try to make this algebra associative by minimizing the squared commutator energy**
 
 ```math
-\mathcal{L}(T) = \sum_{1 \le a < b \le m} \lVert [M_a, M_b]\rVert_F^2 = \operatorname{tr}(G^2) - \sum_{a,b,c,d,e,f} T_{abc} T_{ade} T_{bdf} T_{cef},
+\mathcal{L}(T) = \sum_{1 \le a < b \le m} \lVert [M_a, M_b]\rVert_F^2 = \mathrm{tr}(G^2) - \sum_{a,b,c,d,e,f} T_{abc} T_{ade} T_{bdf} T_{cef},
 ```
 
-where $`G_{ab} = \operatorname{tr}(M_a M_b)`$ is the flattening Gram matrix and $`h_a = \operatorname{tr}(M_a)`$ is the trace vector?
+where $`G_{ab} = \mathrm{tr}(M_a M_b)`$ is the flattening Gram matrix and $`h_a = \mathrm{tr}(M_a)`$ is the trace vector?
 
 The global zeros ($`\mathcal{L}(T) = 0`$) are completely classical: commuting symmetric matrices diagonalize simultaneously, so after an orthogonal rotation $T$ is **ODECO** (orthogonally decomposable)—just diagonal multiplication $`e_i \star e_j = \lambda_i \delta_{ij} e_i`$, i.e., independent scalar switches with zero cross-talk.
 
@@ -127,7 +127,7 @@ Once Jordan algebras freeze at $`m \ge 45`$, the natural question is whether the
 
 - **Matsuo / Ising algebras $`M_\eta(S_n)`$** (Panel B above, [`algebra_phases/probe_candidates.py`](algebra_phases/probe_candidates.py)): At $n = 10$ ($`m = 45`$), $`\mathcal{L}(\eta)`$ rises from `0` (ODECO, $`\eta = 0`$) smoothly past the Ising fusion value ($`\eta = 1/4`$) over a barrier near $`\eta \approx 0.35`$, then drops straight into exact `Sym(9, ℝ)` ($`\eta = 1/2`$). Optimizing over the *entire* 8-dimensional $`S_n`$-invariant slice of $`\mathrm{Sym}^3(\mathbb{R}^{\binom{n}{2}})`$ (by Palais's Principle of Symmetric Criticality), extra discrete `aut = 0` saddles show up only at $n = 6, 7$. For $n = 8, 9, 10, 11$, every nonzero critical point we found enhanced symmetry spontaneously from discrete $`S_n`$ to continuous $O(n-1)$ deformed `Sym(n-1, ℝ)`.
 - **Unitalized Norton (Griess-type) algebras $`\mathbb{R}\cdot 1 \oplus V`$ and direct sums:** `Hamming H(2, 4..8)` ($`m = 10..50`$, `λ_min / L ≈ −7.25` to `−8.09`), `Petersen V₅` (`−11.68`), `Clebsch V₁₀` (`−11.21`), `Paley P(13, 17, 29)`, and `Hoffman–Singleton V₂₁, V₂₈` all stayed strongly unstable saddles (`Schläfli V₆` has a vanishing Norton product; `Paley P(37..61)`, `Schläfli V₂₀`, `Sp(6,2)`, and `STS(9)` are not ambiently critical in the 1-cubic ansatz). Direct sums $`k\,\mathrm{Sym}(n)`$ simply divide `λ_min` by $k$, never stabilizing sub-threshold blocks.
-- **The dramatic near-miss — `Triang T(n) = ℝ·1 ⊕ [n−2, 2]`** (hollow zero-row-sum symmetric $`n \times n`$ matrices, discrete symmetry `aut = 0`, non-Jordan `J_def ≈ 0.21–0.24`, dimension $`m = \frac{(n-1)(n-2)}{2} = \dim \mathrm{Sym}(n-2)`$): Blending compressed matrix multiplication $`\operatorname{tr}(X^3)`$ with a small negative entrywise cube $`\sum X_{ij}^3`$ (`sch/mat` shrinking smoothly from `-0.2313` at $n = 7$ to `-0.0155` at $n = 17$) gave an ambient critical branch whose smallest eigenvalue raced straight toward zero: `-9.08 L` ($`n=7`$), `-6.06 L` ($`8`$), `-4.36 L` ($`9`$), `-3.27 L` ($`10`$), `-2.48 L` ($`11`$), `-1.85 L` ($`12`$), `-1.15 L` ($`13`$), `-0.60 L` ($`14`$). A straight-line extrapolation pointed directly at a discrete, non-Jordan local minimum by $n = 15$ ($`m = 91`$).
+- **The dramatic near-miss — `Triang T(n) = ℝ·1 ⊕ [n−2, 2]`** (hollow zero-row-sum symmetric $`n \times n`$ matrices, discrete symmetry `aut = 0`, non-Jordan `J_def ≈ 0.21–0.24`, dimension $`m = \frac{(n-1)(n-2)}{2} = \dim \mathrm{Sym}(n-2)`$): Blending compressed matrix multiplication $`\mathrm{tr}(X^3)`$ with a small negative entrywise cube $`\sum X_{ij}^3`$ (`sch/mat` shrinking smoothly from `-0.2313` at $n = 7$ to `-0.0155` at $n = 17$) gave an ambient critical branch whose smallest eigenvalue raced straight toward zero: `-9.08 L` ($`n=7`$), `-6.06 L` ($`8`$), `-4.36 L` ($`9`$), `-3.27 L` ($`10`$), `-2.48 L` ($`11`$), `-1.85 L` ($`12`$), `-1.15 L` ($`13`$), `-0.60 L` ($`14`$). A straight-line extrapolation pointed directly at a discrete, non-Jordan local minimum by $n = 15$ ($`m = 91`$).
 
 Pushing the matrix-free Hessian out to $n = 17$ ($`m = 120`$, ambient dimension $`D = 295{,}240`$, [`algebra_phases/probe_triang.py`](algebra_phases/probe_triang.py)) exposed a twist:
 
@@ -153,15 +153,17 @@ Holding $`\gamma = g_m / (m(m-1))`$ genuinely fixed ([`algebra_phases/alpha_bifu
 
 ![Universal large-n alpha fold curve, Sym(9) ambient eigenvalue drop preceding the fold, and capture radius](figures/03_alpha_phase_diagram.png)
 
-1. **Universal large-$`n`$ fold (Panel A):** Across all three fields $`\mathbb{R}, \mathbb{C}, \mathbb{H}`$ (checked at $n = 2000$ to within `≤ 5e-4`), the trace-deformed Jordan branch hits a saddle-node along the single curve
+**1. Universal large-$`n`$ fold (Panel A).** Across all three fields $`\mathbb{R}, \mathbb{C}, \mathbb{H}`$ (checked at $n = 2000$ to within `≤ 5e-4`), the trace-deformed Jordan branch hits a saddle-node along the single curve
 
-   ```math
-   \frac{\alpha_c}{\alpha_{\mathrm{std}}} \to \frac{g_m}{2g_m + 3}, \qquad h_c^2 \to 1 + \frac{3}{2g_m}
-   ```
+```math
+\frac{\alpha_c}{\alpha_{\mathrm{std}}} \to \frac{g_m}{2g_m + 3}, \qquad h_c^2 \to 1 + \frac{3}{2g_m}
+```
 
-   (`1/5` at $`\gamma_{\mathrm{std}}`$, `1/4` at $`\gamma_\star`$, approaching `1/2` as $`g_m \to \infty`$).
-2. **Ambient instability strikes even earlier (Panel B):** On `Sym(9, ℝ)` ($`m = 45`$), $`\lambda_{[6]}`$ stays flat and positive right up to the `0.1765×` fold, yet a *different* normal mode plunges negative just beforehand (`+3.818e-3` at `0.25×` → `-1.239e-2` at `0.18×`). At fixed $`\gamma = 1.0`$ ($`h^2 \approx 1`$), the fold disappears—the branch shrinks smoothly toward $`c \to 0`$ as $`\alpha \to 0`$—yet the same kind of ambient instability still turns `Sym(9, ℝ)` into a saddle between `0.50×` (`+4.128e-3`) and `0.25×` (`-2.392e-2`).
-3. **Real basin, vanishing fractional volume (Panel C):** Perturbing exact `Sym(9, ℝ)` ($`D = 16{,}215`$) by a random orthogonal angle $`\theta`$ traps `4/4` L-BFGS runs out to $`\theta = 0.20\text{ rad}`$ (`~11.5°`) and `0/4` at $`\theta = 0.30\text{ rad}`$ under both $`\mathcal{L}_{\mathrm{std}}`$ and $`\mathcal{L}_\star`$. Dropping $`\alpha`$ to `0.15× α_std` (still strictly positive-definite on $`(W, \mathrm{Ric}_0, S)`$) escapes `0/4` times even at $`\theta = 0.05\text{ rad}`$ (`~2.9°`). Yet from generic initializations, the basin is astronomically narrow in volume: across **98 / 98** random and trace-biased starts ($`m = 8..64`$, up to $`D = 45{,}760`$; `data/random_basins.json` plus `check_bif_and_basins.py`), L-BFGS converged straight to ODECO without hitting a single Jordan or amorphous trap.
+(`1/5` at $`\gamma_{\mathrm{std}}`$, `1/4` at $`\gamma_\star`$, approaching `1/2` as $`g_m \to \infty`$).
+
+**2. Ambient instability strikes even earlier (Panel B).** On `Sym(9, ℝ)` ($`m = 45`$), $`\lambda_{[6]}`$ stays flat and positive right up to the `0.1765×` fold, yet a *different* normal mode plunges negative just beforehand (`+3.818e-3` at `0.25×` → `-1.239e-2` at `0.18×`). At fixed $`\gamma = 1.0`$ ($`h^2 \approx 1`$), the fold disappears—the branch shrinks smoothly toward $`c \to 0`$ as $`\alpha \to 0`$—yet the same kind of ambient instability still turns `Sym(9, ℝ)` into a saddle between `0.50×` (`+4.128e-3`) and `0.25×` (`-2.392e-2`).
+
+**3. Real basin, vanishing fractional volume (Panel C).** Perturbing exact `Sym(9, ℝ)` ($`D = 16{,}215`$) by a random orthogonal angle $`\theta`$ traps `4/4` L-BFGS runs out to $`\theta = 0.20\text{ rad}`$ (`~11.5°`) and `0/4` at $`\theta = 0.30\text{ rad}`$ under both $`\mathcal{L}_{\mathrm{std}}`$ and $`\mathcal{L}_\star`$. Dropping $`\alpha`$ to `0.15× α_std` (still strictly positive-definite on $`(W, \mathrm{Ric}_0, S)`$) traps `0/4` runs even at $`\theta = 0.05\text{ rad}`$ (`~2.9°`). Yet from generic initializations, the basin is astronomically narrow in volume: across **98 / 98** random and trace-biased starts ($`m = 8..64`$, up to $`D = 45{,}760`$; `data/random_basins.json` plus `check_bif_and_basins.py`), L-BFGS converged straight to ODECO without hitting a single Jordan or amorphous trap.
 
 ---
 
@@ -178,43 +180,43 @@ If anything from the *process* stood out as much as the theorems, it was how rel
 
 ## Appendix A: Universal undeformed criticality
 
-Let $`(J, \circ, \langle\cdot,\cdot\rangle)`$ be a simple Euclidean Jordan algebra of rank $`n \ge 2`$, Peirce dimension $`\beta`$, and dimension $`m = n + \frac{\beta}{2}n(n-1)`$, endowed with the canonical trace inner product $`\langle X, Y \rangle = \operatorname{tr}(X \circ Y)`$ in which primitive idempotents have unit norm and the identity element $e$ satisfies $`\lVert e\rVert^2 = n`$. Set $`u = e/\sqrt{n}`$ and split $`J = \mathbb{R} u \oplus J_0`$.
+Let $`(J, \circ, \langle\cdot,\cdot\rangle)`$ be a simple Euclidean Jordan algebra of rank $`n \ge 2`$, Peirce dimension $`\beta`$, and dimension $`m = n + \frac{\beta}{2}n(n-1)`$, endowed with the canonical trace inner product $`\langle X, Y \rangle = \mathrm{tr}(X \circ Y)`$ in which primitive idempotents have unit norm and the identity element $e$ satisfies $`\lVert e\rVert^2 = n`$. Set $`u = e/\sqrt{n}`$ and split $`J = \mathbb{R} u \oplus J_0`$.
 
-1. **Gram, trace, and Ricci operators.** Since $`M_e = I`$, we have $`M_u = \frac{1}{\sqrt{n}}I`$, trace vector $`h = \frac{m}{\sqrt{n}}u`$, and $`B = M_h = \frac{m}{n}I`$. For a primitive idempotent $`p_1 = \frac{1}{n}e + x_1`$ ($`x_1 \in J_0`$, $`\lVert x_1\rVert^2 = \frac{n-1}{n}`$), the Peirce eigenvalues of $`M_{p_1}`$ are $1$ (mult. $1$) and $`\frac{1}{2}`$ (mult. $`\beta(n-1)`$), so $`\operatorname{tr}(M_{p_1}^2) = 1 + \frac{\beta}{4}(n-1)`$. Using $`\operatorname{tr}(M_e^2) = m = n\bigl(1 + \frac{\beta}{2}(n-1)\bigr)`$ and $`\mathrm{Aut}(J)`$-irreducibility of $`J_0`$ (for $`n \ge 3`$; direct check for $n = 2$), we obtain $`G = \frac{m}{n} u\otimes u + \lambda_G(I - u\otimes u)`$ with $`\lambda_G = 1 + \frac{\beta(n-2)}{4}`$. Hence $R := B - G$ is
+**1. Gram, trace, and Ricci operators.** Since $`M_e = I`$, we have $`M_u = \frac{1}{\sqrt{n}}I`$, trace vector $`h = \frac{m}{\sqrt{n}}u`$, and $`B = M_h = \frac{m}{n}I`$. For a primitive idempotent $`p_1 = \frac{1}{n}e + x_1`$ ($`x_1 \in J_0`$, $`\lVert x_1\rVert^2 = \frac{n-1}{n}`$), the Peirce eigenvalues of $`M_{p_1}`$ are $1$ (mult. $1$) and $`\frac{1}{2}`$ (mult. $`\beta(n-1)`$), so $`\mathrm{tr}(M_{p_1}^2) = 1 + \frac{\beta}{4}(n-1)`$. Using $`\mathrm{tr}(M_e^2) = m = n\bigl(1 + \frac{\beta}{2}(n-1)\bigr)`$ and $`\mathrm{Aut}(J)`$-irreducibility of $`J_0`$ (for $`n \ge 3`$; direct check for $n = 2$), we obtain $`G = \frac{m}{n} u\otimes u + \lambda_G(I - u\otimes u)`$ with $`\lambda_G = 1 + \frac{\beta(n-2)}{4}`$. Hence $R := B - G$ is
 
-   ```math
-   R = \rho\,(I - u\otimes u), \qquad \rho = \frac{m}{n} - \lambda_G = \frac{\beta n}{4},
-   ```
+```math
+R = \rho\,(I - u\otimes u), \qquad \rho = \frac{m}{n} - \lambda_G = \frac{\beta n}{4},
+```
 
-   and the scalar invariant is $`s := \lVert h\rVert^2 - \lVert T\rVert_F^2 = \operatorname{tr}(R) = (m - 1)\rho`$.
+and the scalar invariant is $`s := \lVert h\rVert^2 - \lVert T\rVert_F^2 = \mathrm{tr}(R) = (m - 1)\rho`$.
 
-2. **Gradient of $`\mathcal{L}(T) = \frac{1}{2}\sum_{a,b}\lVert [M_a, M_b]\rVert_F^2`$.** Differentiating along $`V \in \mathrm{Sym}^3(J)`$ and using skew-symmetry of $`[M_a, M_b]`$ gives
+**2. Gradient of $`\mathcal{L}(T) = \frac{1}{2}\sum_{a,b}\lVert [M_a, M_b]\rVert_F^2`$.** Differentiating along $`V \in \mathrm{Sym}^3(J)`$ and using skew-symmetry of $`[M_a, M_b]`$ gives
 
-   ```math
-   \langle \nabla\mathcal{L}(T), V \rangle = 2\sum_{a,b} \langle [M_a, M_b], [M_a, V_b] \rangle = -2\sum_{a,b} \langle [[M_a, M_b], M_a], V_b \rangle.
-   ```
+```math
+\langle \nabla\mathcal{L}(T), V \rangle = 2\sum_{a,b} \langle [M_a, M_b], [M_a, V_b] \rangle = -2\sum_{a,b} \langle [[M_a, M_b], M_a], V_b \rangle.
+```
 
-   Because $J$ is a Jordan algebra, every $`D_{a,b} = [M_a, M_b]`$ is a derivation of $J$, so $`[[M_a, M_b], M_a] = M_{[M_a, M_b]a}`$. For any $`b, c \in J`$,
+Because $J$ is a Jordan algebra, every $`D_{a,b} = [M_a, M_b]`$ is a derivation of $J$, so $`[[M_a, M_b], M_a] = M_{[M_a, M_b]a}`$. For any $`b, c \in J`$,
 
-   ```math
-   \sum_a \langle c, [M_a, M_b]a \rangle = \sum_a \bigl(\langle M_a c, M_a b\rangle - \langle b\circ c, a^2\rangle\bigr) = G(b, c) - B(b, c) = -R(b, c),
-   ```
+```math
+\sum_a \langle c, [M_a, M_b]a \rangle = \sum_a \bigl(\langle M_a c, M_a b\rangle - \langle b\circ c, a^2\rangle\bigr) = G(b, c) - B(b, c) = -R(b, c),
+```
 
-   so $`-\sum_a [[M_a, M_b], M_a] = M_{Rb}`$, giving $`\nabla\mathcal{L}(T) = 2\,\mathrm{sym}_3(R \cdot T)`$. *(Taking $`V = T`$ yields $`\mathcal{L}(T) = \frac{1}{2}\operatorname{tr}(RG) = \frac{1}{2}(m-1)\rho\lambda_G`$.)*
+so $`-\sum_a [[M_a, M_b], M_a] = M_{Rb}`$, giving $`\nabla\mathcal{L}(T) = 2\,\mathrm{sym}_3(R \cdot T)`$. *(Taking $`V = T`$ yields $`\mathcal{L}(T) = \frac{1}{2}\mathrm{tr}(RG) = \frac{1}{2}(m-1)\rho\lambda_G`$.)*
 
-3. **Cancellation at $`c_s = \frac{1}{2m(m-1)}`$.** Substituting $`R = \rho(I - u\otimes u)`$, $`M_u = \frac{1}{\sqrt{n}}I`$, and $`\frac{1}{\sqrt{n}}u = \frac{1}{m}h`$,
+**3. Cancellation at $`c_s = \frac{1}{2m(m-1)}`$.** Substituting $`R = \rho(I - u\otimes u)`$, $`M_u = \frac{1}{\sqrt{n}}I`$, and $`\frac{1}{\sqrt{n}}u = \frac{1}{m}h`$,
 
-   ```math
-   \nabla\mathcal{L}(T) = 2\rho\,T - \frac{2\rho}{m}\,\mathrm{sym}_3(h \otimes I).
-   ```
+```math
+\nabla\mathcal{L}(T) = 2\rho\,T - \frac{2\rho}{m}\,\mathrm{sym}_3(h \otimes I).
+```
 
-   Meanwhile, $`\nabla\bigl[c_s(\lVert h\rVert^2 - \lVert T\rVert_F^2)^2\bigr] = 4 c_s s\,\bigl(\mathrm{sym}_3(h \otimes I) - T\bigr) = 4 c_s (m-1)\rho\,\bigl(\mathrm{sym}_3(h \otimes I) - T\bigr)`$. Adding them kills $`\mathrm{sym}_3(h \otimes I)`$ identically when
+Meanwhile, $`\nabla\bigl[c_s(\lVert h\rVert^2 - \lVert T\rVert_F^2)^2\bigr] = 4 c_s s\,\bigl(\mathrm{sym}_3(h \otimes I) - T\bigr) = 4 c_s (m-1)\rho\,\bigl(\mathrm{sym}_3(h \otimes I) - T\bigr)`$. Adding them kills $`\mathrm{sym}_3(h \otimes I)`$ identically when
 
-   ```math
-   4 c_s (m - 1) = \frac{2}{m} \iff c_s = \frac{1}{2m(m-1)},
-   ```
+```math
+4 c_s (m - 1) = \frac{2}{m} \iff c_s = \frac{1}{2m(m-1)},
+```
 
-   i.e., $`\gamma_\star = \gamma_{\mathrm{std}} + c_s = \frac{3}{2m(m-1)}`$ at $`\alpha_\star = \alpha_{\mathrm{std}} = \frac{2}{m-2}`$. The remaining gradient is purely radial, $`\nabla\mathcal{L}_\star(T) = \frac{2(m-1)\rho}{m} T`$, so by Euler's identity $`\mathcal{L}_\star(\hat{T}_J) = \frac{(m-1)\rho}{2m\lVert T_J\rVert_F^2} = \frac{\beta n(m-1)}{8m\lVert T_J\rVert_F^2}`$. For $`n \ge 3`$, adding $`c_r \lVert R\rVert_F^2`$ introduces a $`-2 c_r \rho \frac{m}{\sqrt{n}} u^{\otimes 3}`$ term linearly independent of $T$ and $`\mathrm{sym}_3(h\otimes I)`$, making $`(\alpha_\star, \gamma_\star)`$ unique.
+i.e., $`\gamma_\star = \gamma_{\mathrm{std}} + c_s = \frac{3}{2m(m-1)}`$ at $`\alpha_\star = \alpha_{\mathrm{std}} = \frac{2}{m-2}`$. The remaining gradient is purely radial, $`\nabla\mathcal{L}_\star(T) = \frac{2(m-1)\rho}{m} T`$, so by Euler's identity $`\mathcal{L}_\star(\hat{T}_J) = \frac{(m-1)\rho}{2m\lVert T_J\rVert_F^2} = \frac{\beta n(m-1)}{8m\lVert T_J\rVert_F^2}`$. For $`n \ge 3`$, adding $`c_r \lVert R\rVert_F^2`$ introduces a $`-2 c_r \rho \frac{m}{\sqrt{n}} u^{\otimes 3}`$ term linearly independent of $T$ and $`\mathrm{sym}_3(h\otimes I)`$, making $`(\alpha_\star, \gamma_\star)`$ unique.
 
 ---
 
@@ -222,27 +224,28 @@ Let $`(J, \circ, \langle\cdot,\cdot\rangle)`$ be a simple Euclidean Jordan algeb
 
 Keep $`J = \mathbb{R} u \oplus J_0`$, write $`x \circ y = \frac{1}{\sqrt{n}}\langle x,y\rangle u + x * y`$ for $`x, y \in J_0`$ (with cubic tensor $`T_\ast`$ and $`\sum_{i \in J_0} L_{e_i}^2 = \kappa I_{J_0}`$, $`\kappa = \lambda_G - \frac{2}{n}`$), and consider any trace-deformed tensor $T(a, b, c)$ with $`u \star u = bu`$, $`u \star x = ax`$, $`x \star y = a\langle x,y\rangle u + c(x * y)`$, $`c \neq 0`$, normalized or critical under $`\mathcal{L}_{\alpha,\gamma} - \frac{\lambda_{\mathrm{rad}}}{4}\lVert T\rVert_F^2`$.
 
-1. **Lagrange multiplier from the $c$-equation.** In $`\mathcal{L}_{\alpha,\gamma}(a,b,c) = I_1 - I_2 + c_r\lVert R\rVert_F^2 + c_s s^2`$, the quantities $`G_{uu}`$, $B$, and $`\lVert h\rVert^2`$ do not depend on $c$, while $`G_{J_0} = 2a^2 + c^2\kappa`$, $`R_{J_0} = B_{J_0} - G_{J_0}`$, $`\lVert T_\ast\rVert_F^2 = (m-1)\kappa`$, and the $c$-dependent part of $`I_2`$ is $`6 a^2 c^2 \lVert T_\ast\rVert_F^2 + c^4 I_2(T_\ast)`$. Setting $`\frac{\partial}{\partial(c^2)}\bigl(\mathcal{L}_{\alpha,\gamma} - \frac{\lambda_{\mathrm{rad}}}{4}\lVert T\rVert_F^2\bigr) = 0`$ and dividing by $`\lVert T_\ast\rVert_F^2`$ yields
+**1. Lagrange multiplier from the $c$-equation.** In $`\mathcal{L}_{\alpha,\gamma}(a,b,c) = I_1 - I_2 + c_r\lVert R\rVert_F^2 + c_s s^2`$, the quantities $`G_{uu}`$, $B$, and $`\lVert h\rVert^2`$ do not depend on $c$, while $`G_{J_0} = 2a^2 + c^2\kappa`$, $`R_{J_0} = B_{J_0} - G_{J_0}`$, $`\lVert T_\ast\rVert_F^2 = (m-1)\kappa`$, and the $c$-dependent part of $`I_2`$ is $`6 a^2 c^2 \lVert T_\ast\rVert_F^2 + c^4 I_2(T_\ast)`$. Setting $`\frac{\partial}{\partial(c^2)}\bigl(\mathcal{L}_{\alpha,\gamma} - \frac{\lambda_{\mathrm{rad}}}{4}\lVert T\rVert_F^2\bigr) = 0`$ and dividing by $`\lVert T_\ast\rVert_F^2`$ yields
 
-   ```math
-   \lambda_{\mathrm{rad}} = 4 G_{J_0} - 12 a^2 - 4 c^2 \frac{I_2(T_\ast)}{\lVert T_\ast\rVert_F^2} - 4 c_r R_{J_0} - 4 c_s s.
-   ```
+```math
+\lambda_{\mathrm{rad}} = 4 G_{J_0} - 12 a^2 - 4 c^2 \frac{I_2(T_\ast)}{\lVert T_\ast\rVert_F^2} - 4 c_r R_{J_0} - 4 c_s s.
+```
 
-   Evaluating at undeformed Jordan ($`a = b = \frac{1}{\sqrt{n}}`$, $c = 1$, $`c_r = 0`$, $`c_s = \frac{1}{2m(m-1)}`$, $`\lambda_{\mathrm{rad}} = \frac{2(m-1)\rho}{m}`$) fixes the single $`T_\ast`$ constant:
+Evaluating at undeformed Jordan ($`a = b = \frac{1}{\sqrt{n}}`$, $c = 1$, $`c_r = 0`$, $`c_s = \frac{1}{2m(m-1)}`$, $`\lambda_{\mathrm{rad}} = \frac{2(m-1)\rho}{m}`$) fixes the single $`T_\ast`$ constant:
 
-   ```math
-   4\frac{I_2(T_\ast)}{\lVert T_\ast\rVert_F^2} = 4\lambda_G - \frac{12}{n} - 2\rho = 4 + \beta(n - 2) - \frac{12}{n} - \frac{\beta n}{2}.
-   ```
+```math
+4\frac{I_2(T_\ast)}{\lVert T_\ast\rVert_F^2} = 4\lambda_G - \frac{12}{n} - 2\rho = 4 + \beta(n - 2) - \frac{12}{n} - \frac{\beta n}{2}.
+```
 
-2. **Rayleigh quotient on the highest-weight mode.** Pick two orthogonal primitive idempotents $`p_1, p_2 \in J`$ and a unit vector $`f \in J_{12}`$ (so $`f \circ f = \frac{1}{2}(p_1 + p_2)`$), and set $`z = \frac{1}{2}(p_1 - p_2 + i\sqrt{2}\,f) \in J_0^{\mathbb{C}}`$. Then $`\langle z, z\rangle = 0`$, $`\langle z, \bar z\rangle = 1`$, $`z \circ z = 0`$ (hence $`z \star z = 0`$ for all $a,b,c$), and $`z \circ \bar z = \frac{1}{2}(p_1 + p_2)`$, whose trace-free projection satisfies $`\lVert z * \bar z\rVert^2 = \frac{1}{2} - \frac{1}{n} = \frac{n-2}{2n}`$. Let $`V = \frac{1}{\sqrt{2}}(z^{\otimes 3} + \bar z^{\otimes 3}) \in \mathrm{Sym}^3(J_0)`$ ($`\lVert V\rVert_F = 1`$). Because $V$ sits in $`J_0`$ with $`\langle z, z\rangle = 0`$ and $`z \star z = 0`$, we have $`T_{(1)} V_{(1)}^\top = 0`$ (so $V$ is orthogonal to the $`\mathfrak{so}(m)`$ orbit and $dG = 0$), $`V \perp T`$, $dh = 0$, $dB = 0$, $dR = 0$, and $ds = 0$. Therefore:
-   - $`D^2 I_1[V,V] = 4 G_{J_0}`$,
-   - $`D^2 I_2[V,V] = 12\lVert z \star \bar z\rVert^2 = 12\bigl(a^2 + c^2\lVert z * \bar z\rVert^2\bigr) = 12 a^2 + 6 c^2 \frac{n-2}{n}`$,
-   - $`D^2(c_r\lVert R\rVert_F^2)[V,V] = -4 c_r R_{J_0}`$ and $`D^2(c_s s^2)[V,V] = -4 c_s s`$.
+**2. Rayleigh quotient on the highest-weight mode.** Pick two orthogonal primitive idempotents $`p_1, p_2 \in J`$ and a unit vector $`f \in J_{12}`$ (so $`f \circ f = \frac{1}{2}(p_1 + p_2)`$), and set $`z = \frac{1}{2}(p_1 - p_2 + i\sqrt{2}\,f) \in J_0^{\mathbb{C}}`$. Then $`\langle z, z\rangle = 0`$, $`\langle z, \bar z\rangle = 1`$, $`z \circ z = 0`$ (hence $`z \star z = 0`$ for all $a,b,c$), and $`z \circ \bar z = \frac{1}{2}(p_1 + p_2)`$, whose trace-free projection satisfies $`\lVert z * \bar z\rVert^2 = \frac{1}{2} - \frac{1}{n} = \frac{n-2}{2n}`$. Let $`V = \frac{1}{\sqrt{2}}(z^{\otimes 3} + \bar z^{\otimes 3}) \in \mathrm{Sym}^3(J_0)`$ ($`\lVert V\rVert_F = 1`$). Because $V$ sits in $`J_0`$ with $`\langle z, z\rangle = 0`$ and $`z \star z = 0`$, we have $`T_{(1)} V_{(1)}^\top = 0`$ (so $V$ is orthogonal to the $`\mathfrak{so}(m)`$ orbit and $dG = 0$), $`V \perp T`$, $dh = 0$, $dB = 0$, $dR = 0$, and $ds = 0$. Therefore:
 
-   Subtracting $`\lambda_{\mathrm{rad}}`$, the terms $`4 G_{J_0}`$, $-12 a^2$, $`-4 c_r R_{J_0}`$, and $`-4 c_s s`$ cancel outright:
+- $`D^2 I_1[V,V] = 4 G_{J_0}`$,
+- $`D^2 I_2[V,V] = 12\lVert z \star \bar z\rVert^2 = 12\bigl(a^2 + c^2\lVert z * \bar z\rVert^2\bigr) = 12 a^2 + 6 c^2 \frac{n-2}{n}`$,
+- $`D^2(c_r\lVert R\rVert_F^2)[V,V] = -4 c_r R_{J_0}`$ and $`D^2(c_s s^2)[V,V] = -4 c_s s`$.
 
-   ```math
-   H_{\mathcal{L}_{\alpha,\gamma}}(T)[V, V] = c^2\!\left(4\frac{I_2(T_\ast)}{\lVert T_\ast\rVert_F^2} - 6\frac{n-2}{n}\right) = \frac{\beta c^2}{2}\!\left(n - 4 - \frac{4}{\beta}\right).
-   ```
+Subtracting $`\lambda_{\mathrm{rad}}`$, the terms $`4 G_{J_0}`$, $-12 a^2$, $`-4 c_r R_{J_0}`$, and $`-4 c_s s`$ cancel outright:
 
-   *(For spin factors $`n = 2`$, $`T_\ast = 0`$ and the same identity reduces directly to $`4 G_{J_0} - 12 a^2 - 4 c_r R_{J_0} - 4 c_s s - \lambda_{\mathrm{rad}}`$; at undeformed $`\mathcal{L}_\star`$ with $`a = \frac{1}{\sqrt{2}}`$, $`G_{J_0} = 1`$, $`\rho = \frac{\beta}{2}`$, this gives $`4 - 6 - \beta = -(\beta + 2) = \frac{\beta}{2}(2 - 4 - 4/\beta)`$.)*
+```math
+H_{\mathcal{L}_{\alpha,\gamma}}(T)[V, V] = c^2\!\left(4\frac{I_2(T_\ast)}{\lVert T_\ast\rVert_F^2} - 6\frac{n-2}{n}\right) = \frac{\beta c^2}{2}\!\left(n - 4 - \frac{4}{\beta}\right).
+```
+
+*(For spin factors $`n = 2`$, $`T_\ast = 0`$ and the same identity reduces directly to $`4 G_{J_0} - 12 a^2 - 4 c_r R_{J_0} - 4 c_s s - \lambda_{\mathrm{rad}}`$; at undeformed $`\mathcal{L}_\star`$ with $`a = \frac{1}{\sqrt{2}}`$, $`G_{J_0} = 1`$, $`\rho = \frac{\beta}{2}`$, this gives $`4 - 6 - \beta = -(\beta + 2) = \frac{\beta}{2}(2 - 4 - 4/\beta)`$.)*
