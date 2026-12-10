@@ -2,15 +2,19 @@
 
 **When you minimize raw squared non-associativity on symmetric 3-tensors, what fails to collapse to classical diagonal axes?**
 
-This repository collects the Lean 4 formalization, matrix-free Hessian scripts, saved JSON datasets, figures, and technical writeup ([POST.md](POST.md)) behind a variational study of the two-parameter quadratic curvature energy on the unit sphere $S(\mathrm{Sym}^3(\mathbb{R}^m))$ ($\|T\|_F = 1$):
+This repository collects the Lean 4 formalization, matrix-free Hessian scripts, saved JSON datasets, figures, and technical writeup ([POST.md](POST.md)) behind a variational study of the two-parameter quadratic curvature energy on the unit sphere $`S(\mathrm{Sym}^3(\mathbb{R}^m))`$ ($`\lVert T\rVert_F = 1`$):
 
-$$\mathcal{L}_{\alpha,\gamma}(T) = \tfrac{1}{2}\|W\|_F^2 + \alpha\,\|\mathrm{Ric}_0\|_F^2 + \gamma\,\bigl(\|h\|^2 - \|T\|_F^2\bigr)^2.$$
+```math
+\mathcal{L}_{\alpha,\gamma}(T) = \tfrac{1}{2}\lVert W\rVert_F^2 + \alpha\,\lVert \mathrm{Ric}_0\rVert_F^2 + \gamma\,\bigl(\lVert h\rVert^2 - \lVert T\rVert_F^2\bigr)^2.
+```
 
-At $\alpha_{\mathrm{std}} = \frac{2}{m-2}$ and $\gamma_{\mathrm{std}} = \frac{1}{m(m-1)}$, this equals the basis-free squared commutator energy
+At $`\alpha_{\mathrm{std}} = \frac{2}{m-2}`$ and $`\gamma_{\mathrm{std}} = \frac{1}{m(m-1)}`$, this equals the basis-free squared commutator energy
 
-$$\mathcal{L}(T) = \sum_{a < b} \|[M_a, M_b]\|_F^2, \qquad (M_a)_{bc} = T_{abc},$$
+```math
+\mathcal{L}(T) = \sum_{a < b} \lVert [M_a, M_b]\rVert_F^2, \qquad (M_a)_{bc} = T_{abc},
+```
 
-whose global zeros are orthogonally decomposable (**ODECO**) commutative associative algebras ($e_i \star e_j = \delta_{ij} e_i$). On any regular exponential family with Amari–Chentsov skewness tensor $C$ normalized to $\|C\|_g = 1$, $\mathcal{L}(C) = 8\,\|R_{\text{Fisher}}\|_F^2$ is proportional to the Fisher–Rao Kretschmann scalar and $S_{\text{Fisher}} = \frac{1}{4}(1 - \|h\|^2)$.
+whose global zeros are orthogonally decomposable (**ODECO**) commutative associative algebras ($`e_i \star e_j = \delta_{ij} e_i`$). On any regular exponential family with Amari–Chentsov skewness tensor $C$ normalized to $`\lVert C\rVert_g = 1`$, $`\mathcal{L}(C) = 8\,\lVert R_{\text{Fisher}}\rVert_F^2`$ is proportional to the Fisher–Rao Kretschmann scalar and $`S_{\text{Fisher}} = \frac{1}{4}(1 - \lVert h\rVert^2)`$.
 
 Read the full narrative—including the wrong intuitions, the bug that created a fake cutoff, and the two short exact proofs—in **[POST.md](POST.md)**.
 
@@ -20,12 +24,12 @@ Read the full narrative—including the wrong intuitions, the bug that created a
 
 | Claim | Status | Where |
 |---|---|---|
-| Global Weyl–Ricci–scalar splitting of $\mathcal{L}(T)$ for $m \ge 3$ and exact $m = 2$ identity/bounds | **Proved in Lean 4** (zero `sorry`, standard axioms) | `lean/Statement.lean` (`main_weyl_ricci_scalar`, `main_dim_two_identity_and_bounds`) |
-| Sharp harmonic lower bound $\mathcal{L}(T) \ge \frac{1}{m(m-1)}\|T\|_F^4$, attained *iff* $T$ is a centered regular $m$-simplex cubic, plus Lorentzian constant-curvature twin | **Proved in Lean 4** (zero `sorry`, standard axioms) | `lean/Statement.lean` (`main_harmonic_bounds`, `main_simplex_attainment`, `main_harmonic_rigidity`, `main_lorentzian_twin`) |
-| Every literal, **undeformed** simple Euclidean Jordan / Wishart algebra (`Spin`, `Sym(n, ℝ)`, `Herm(n, ℂ)`, `Herm(n, ℍ)`, `J₃(𝕆)`) is a critical point of $\mathcal{L}_\star = \mathcal{L} + \frac{1}{2m(m-1)}(\|h\|^2 - \|T\|_F^2)^2$ ($\gamma_\star = \frac{3}{2}\gamma_{\mathrm{std}}$), with $\mathcal{L}_\star(\hat{T}_J) = \frac{\beta n(m-1)}{8m\|T_J\|_F^2}$ | **Short analytic proof** + verified to `\|g_R\| ≤ 2.4e-16` on all 21 tested cases | `POST.md` (Appendix A), `algebra_phases/verify_jordan.py`, `data/jordan_exact_results.json` |
-| Highest-weight trace-free Hessian eigenvalue $\lambda_{[6]}(T) = \frac{\beta c^2}{2}(n - 4 - 4/\beta)$ is independent of $(a, b, \alpha, \gamma)$ on every trace-deformed $J_n(\mathbb{F}_\beta)$, proving instability for $n < 4 + 4/\beta$ and marginality at $n_\star(\beta) = 4 + 4/\beta$ | **Short analytic proof** + matched to `≤ 9.5e-14` on all 21 tested cases | `POST.md` (Appendix B), `algebra_phases/verify_jordan.py`, `algebra_phases/alpha_bifurcation.py` |
-| Strict Morse–Bott local minima at undeformed `Sym(9, 10, ℝ)` (`m = 45, 55`), `Herm(7, ℂ)` (`m = 49`), and `Herm(6, ℍ)` (`m = 66`) under $\mathcal{L}_\star$ (refuting global benignness of $\mathcal{L}$ for ODECO at $m \ge 45$) | **Verified numerically** (full ambient `eigsh`, orbit projected); all-$n$ positivity of higher `Aut(J)` irreps not yet proved symbolically | `algebra_phases/verify_jordan.py`, `data/jordan_exact_results.json` |
-| Large-$n$ trace-deformed saddle-node fold $\alpha_c / \alpha_{\mathrm{std}} \to g_m / (2 g_m + 3)$, $h_c^2 \to 1 + 3/(2 g_m)$ across $\mathbb{R}, \mathbb{C}, \mathbb{H}$ (with a non-`[6]` ambient mode turning negative slightly before the fold on `Sym(9, ℝ)`) | **Observed from exact reduced polynomial** ($n = 2000$, matches within `5e-4`) + ambient `Sym(9, ℝ)` Hessian check | `algebra_phases/alpha_bifurcation.py`, `data/alpha_bifurcation_results.json` |
+| Global Weyl–Ricci–scalar splitting of $`\mathcal{L}(T)`$ for $`m \ge 3`$ and exact $m = 2$ identity/bounds | **Proved in Lean 4** (zero `sorry`, standard axioms) | `lean/Statement.lean` (`main_weyl_ricci_scalar`, `main_dim_two_identity_and_bounds`) |
+| Sharp harmonic lower bound $`\mathcal{L}(T) \ge \frac{1}{m(m-1)}\lVert T\rVert_F^4`$, attained *iff* $T$ is a centered regular $m$-simplex cubic, plus Lorentzian constant-curvature twin | **Proved in Lean 4** (zero `sorry`, standard axioms) | `lean/Statement.lean` (`main_harmonic_bounds`, `main_simplex_attainment`, `main_harmonic_rigidity`, `main_lorentzian_twin`) |
+| Every literal, **undeformed** simple Euclidean Jordan / Wishart algebra (`Spin`, `Sym(n, ℝ)`, `Herm(n, ℂ)`, `Herm(n, ℍ)`, `J₃(𝕆)`) is a critical point of $`\mathcal{L}_\star = \mathcal{L} + \frac{1}{2m(m-1)}(\lVert h\rVert^2 - \lVert T\rVert_F^2)^2`$ ($`\gamma_\star = \frac{3}{2}\gamma_{\mathrm{std}}`$), with $`\mathcal{L}_\star(\hat{T}_J) = \frac{\beta n(m-1)}{8m\lVert T_J\rVert_F^2}`$ | **Short analytic proof** + verified to `\|g_R\| ≤ 2.4e-16` on all 21 tested cases | `POST.md` (Appendix A), `algebra_phases/verify_jordan.py`, `data/jordan_exact_results.json` |
+| Highest-weight trace-free Hessian eigenvalue $`\lambda_{[6]}(T) = \frac{\beta c^2}{2}(n - 4 - 4/\beta)`$ is independent of $`(a, b, \alpha, \gamma)`$ on every trace-deformed $`J_n(\mathbb{F}_\beta)`$, proving instability for $`n < 4 + 4/\beta`$ and marginality at $`n_\star(\beta) = 4 + 4/\beta`$ | **Short analytic proof** + matched to `≤ 9.5e-14` on all 21 tested cases | `POST.md` (Appendix B), `algebra_phases/verify_jordan.py`, `algebra_phases/alpha_bifurcation.py` |
+| Strict Morse–Bott local minima at undeformed `Sym(9, 10, ℝ)` (`m = 45, 55`), `Herm(7, ℂ)` (`m = 49`), and `Herm(6, ℍ)` (`m = 66`) under $`\mathcal{L}_\star`$ (refuting global benignness of $`\mathcal{L}`$ for ODECO at $`m \ge 45`$) | **Verified numerically** (full ambient `eigsh`, orbit projected); all-$`n`$ positivity of higher `Aut(J)` irreps not yet proved symbolically | `algebra_phases/verify_jordan.py`, `data/jordan_exact_results.json` |
+| Large-$`n`$ trace-deformed saddle-node fold $`\alpha_c / \alpha_{\mathrm{std}} \to g_m / (2 g_m + 3)`$, $`h_c^2 \to 1 + 3/(2 g_m)`$ across $`\mathbb{R}, \mathbb{C}, \mathbb{H}`$ (with a non-`[6]` ambient mode turning negative slightly before the fold on `Sym(9, ℝ)`) | **Observed from exact reduced polynomial** ($`n = 2000`$, matches within `5e-4`) + ambient `Sym(9, ℝ)` Hessian check | `algebra_phases/alpha_bifurcation.py`, `data/alpha_bifurcation_results.json` |
 | No non-Jordan, non-classical local minima found (Matsuo/Ising slices $n=8..11$ snap to `O(n−1)` Jordan; `Triang T(n)` remains a saddle through `n = 17`, `m = 120`, `D = 295,240`; `20/20` `T(11..15)` escapes and `98/98` random/biased starts $m=8..64$ reach ODECO) | **Open conjecture** backed by finite-dimensional sweep | `algebra_phases/probe_triang.py`, `algebra_phases/random_basins.py`, `data/triang_*.json`, `data/random_basins.json` |
 | Standard `AdamW`-trained tiny bilinear MLPs spontaneously form Jordan algebras on group multiplication, or Weyl-flat regular simplices under ReLU superposition | **Falsified** (though unconstrained ReLU superposition displays an abrupt non-symmetric flip right at $N = m + 1$) | `bilinear_mlp/`, `data/bilinear_*.json` |
 
