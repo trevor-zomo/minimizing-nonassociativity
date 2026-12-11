@@ -1,3 +1,5 @@
 import HarmonicCubic.Defs
 import HarmonicCubic.WeylIdentity
 import HarmonicCubic.SimplexRigidity
+import HarmonicCubic.ConformalDefs
+import HarmonicCubic.Conformal
