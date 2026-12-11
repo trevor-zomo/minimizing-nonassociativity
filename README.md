@@ -4,9 +4,9 @@
 
 > **How this started:** This came out of an exploratory, AI-assisted session combining Python experiments with Lean 4 around a basic question in representation: when we encode systems in continuous vector spaces, when does a coupled algebraic rule stop factoring back into independent scalar switches?
 >
-> Symmetric matrices (two-way interactions) always diagonalize into independent modes; three-way interactions don't. Reducing the question to a single polynomial on symmetric 3-tensors surfaced a sharp lower bound, formalized here in Lean 4, and a dimensional shift starting at dimension 45, where Euclidean Jordan algebras (the matrix algebras underlying quantum observables and Wishart statistics) lock into locally stable basins.
+> Symmetric matrices (two-way interactions) always diagonalize into independent modes; three-way interactions don't. Reducing the question to a single polynomial on symmetric 3-tensors surfaced a sharp lower bound, formalized here in Lean 4, a dimensional shift starting at dimension 45 under the standard energy where Euclidean Jordan algebras lock into locally stable basins, and (via conformal invariance of the Weyl tensor) a second family of symmetry-broken, near-unitized traceless Jordan minima starting at dimension 44 at low traceless-Ricci weight and dimensions 48, 54, 63, and 65 under the standard energy.
 >
-> *Scope:* Results below are separated into kernel-checked Lean 4 proofs, short analytic derivations, numerical sweeps, open conjectures, and negative tests (including a bilinear-MLP probe), with Fox (`arXiv:2211.01073`) noted as the closest prior work.
+> *Scope:* Results below are separated into kernel-checked Lean 4 proofs, short analytic derivations, numerical sweeps, refuted and revised conjectures, and negative tests (including a bilinear-MLP probe), with Fox (`arXiv:2211.01073`) noted as the closest prior work.
 
 This repository collects the Lean 4 formalization, matrix-free Hessian scripts, saved JSON datasets, figures, and technical writeup ([POST.md](POST.md)) behind a variational study of the two-parameter quadratic curvature energy on the unit sphere $`S(\mathrm{Sym}^3(\mathbb{R}^m))`$ ($`\lVert T\rVert_F = 1`$, $`m \ge 3`$):
 
@@ -22,7 +22,7 @@ At $`\alpha_{\mathrm{std}} = \frac{2}{m-2}`$ and $`\gamma_{\mathrm{std}} = \frac
 
 whose global zeros are orthogonally decomposable (**ODECO**) commutative associative algebras ($`e_i \star e_j = \lambda_i \delta_{ij} e_i`$ with $`\sum_i \lambda_i^2 = 1`$). On any regular exponential family with Fisher metric $g$ and Amari-Chentsov skewness tensor $C$, worked in a $g$-orthonormal frame, $`\mathcal{L}(C) = 8\,\lVert R_{\mathrm{Fisher}}\rVert_F^2`$ is proportional to the Fisher-Rao Kretschmann scalar; normalized to $`\lVert C\rVert_g = 1`$, the Fisher-Rao scalar curvature is $`S_{\mathrm{Fisher}} = \frac{1}{4}(1 - \lVert h\rVert_g^2)`$.
 
-Read the full narrative (including the wrong scalar-penalty guess, the `coeff_rs` bug that created a fake cutoff, the three short derivations, and the bilinear-MLP negative result) in **[POST.md](POST.md)**.
+Read the full narrative (including the wrong scalar-penalty guess, the `coeff_rs` bug that created a fake cutoff, the four short derivations, the traceless Jordan counterexamples that refuted our first two conjectures, and the bilinear-MLP negative result) in **[POST.md](POST.md)**.
 
 ---
 
@@ -36,8 +36,11 @@ Read the full narrative (including the wrong scalar-penalty guess, the `coeff_rs
 | For rank $`n \ge 3`$, the highest-weight trace-free Hessian eigenvector gives $`\lambda_{\mathrm{hw}}(T) = \frac{\beta c^2}{2}(n - 4 - 4/\beta)`$ independent of $`(a, b, \alpha, \gamma)`$ on every trace-deformed $`J_n(\mathbb{F}_\beta)`$, proving instability for $`n < 4 + 4/\beta`$ and a zero normal eigenvalue (precluding strict Morse-Bott local minimality) at $`n_\star(\beta) = 4 + 4/\beta`$. For $`n = 2`$ (`Spin(d)`, $`\beta = d - 1 \ge 1`$), $`\lambda_{\min}\lVert T_J\rVert_F^2 = -(\alpha/\alpha_{\mathrm{std}})(\beta + 2)`$ along its critical ray | **Short analytic proof** + matched to $`\le 10^{-11}`$ on all 23 algebras and 15 spin-ray checks | `POST.md` (Appendix B), `algebra_phases/verify_jordan.py`, `algebra_phases/alpha_bifurcation.py` |
 | Strict Morse-Bott local minima at undeformed `Sym(9, 10, ℝ)` (`m = 45, 55`), `Herm(7, ℂ)` (`m = 49`), and `Herm(6, ℍ)` (`m = 66`) under $`\mathcal{L}_\star`$; trace-deformed `Sym(9, ℝ)` (`m = 45`) and balanced direct sum $`2 \cdot \mathrm{Sym}(9, \mathbb{R})^{\mathrm{def}}`$ (`m = 90`) are strict local minima of standard $`\mathcal{L}`$ (refuting global benignness of $`\mathcal{L}`$ for ODECO starting at `m = 45`) | **Verified numerically** (full ambient `eigsh` and exact cross-block reduction); all-$`n`$ positivity of higher `Aut(J)` irreps not yet proved symbolically | `algebra_phases/verify_jordan.py`, `algebra_phases/alpha_bifurcation.py`, `data/jordan_exact_results.json`, `data/alpha_bifurcation_results.json` |
 | Large-$`n`$ trace-deformed pitchfork/fold limit $`\alpha_c / \alpha_{\mathrm{std}} \to g_m / (2 g_m + 3)`$, $`h_c^2 \to 1 + 3/(2 g_m)`$ across $`\mathbb{R}, \mathbb{C}, \mathbb{H}`$ (with a non-$`[6]`$ ambient mode turning negative slightly before the fold on `Sym(9, ℝ)`) | **Asymptotic analytic derivation** + cross-checked at $`n = 2000`$ and ambient `Sym(9, ℝ)` Hessian sweep | `POST.md` (Appendix C), `algebra_phases/alpha_bifurcation.py`, `data/alpha_bifurcation_results.json` |
-| No non-Jordan, non-classical local minima found (8D $`S_n`$-invariant BFGS sweep for $`n = 8..10`$ recovers only deformed `Sym(n−1, ℝ)`; 13 SRG Norton tests are saddles or vanishing; `Triang T(n)` remains a saddle through `n = 17`, `m = 120`, `D = 295,240`; `20/20` leading-mode `T(11..15)` escapes and `50/50` saved random/trace-biased starts reach ODECO) | **Open conjecture** backed by finite-dimensional sweep | `algebra_phases/probe_candidates.py`, `algebra_phases/probe_triang.py`, `algebra_phases/random_basins.py`, `data/*.json` |
-| Standard `AdamW`-trained tiny bilinear MLPs spontaneously form Jordan algebras on group multiplication, or Weyl-flat regular simplices under ReLU superposition | **Negative numerical test** (pure NumPy; see caveats in `POST.md` Section 6) | `bilinear_mlp/`, `data/bilinear_*.json` |
+| Conformal Weyl shift invariance $`W(T + 3\sigma\,\mathrm{sym}_3(w \otimes I)) = W(T)`$ ($`m \ge 4`$), exact convex $`\alpha = 0`$ lift $`\mathcal{L}_{0,\gamma}(T(u, w)) = W_0 u^2 + \gamma k^2(u - u_0)^2`$, exact $`\mathrm{Ric}_0`$ shift law linear in $`T_0(w, w, w)`$, and uniqueness of the rank-1-spike $`(n - 1, 1)`$ Morse-Bott minimizer on $`S(J_n(\mathbb{F}_\beta)_0)`$ | **Short analytic proof** + verified to $`3.64 \times 10^{-15}`$ (Weyl) and $`7.21 \times 10^{-16}`$ ($`\mathrm{Ric}_0`$) | `POST.md` (Appendix D), `algebra_phases/traceless_conformal.py`, `data/traceless_conformal_results.json` |
+| Symmetry-broken traceless Jordan minima $`J_n(\mathbb{F}_\beta)_0^{\mathrm{def}}`$: strict Morse-Bott local minima at low $`\alpha > 0`$ starting at `Sym₀(9, ℝ)` (`m = 44`), `Herm₀(7, ℂ)` (`m = 48`), `Herm₀(6, ℍ)` (`m = 65`) (refuting global low-$`\alpha`$ benignness), and under **standard $`\mathcal{L}`$** at `Herm₀(7, ℂ)` (`m = 48`), `Sym₀(10, ℝ)` (`m = 54`), `Herm₀(8, ℂ)` (`m = 63`), and `Herm₀(6, ℍ)` (`m = 65`), plus under **$`\mathcal{L}_\star`$** at `m = 48, 54, 65` (refuting unital-EJA uniqueness under both $`\mathcal{L}`$ and $`\mathcal{L}_\star`$; secondary $`(n - 2, 2)`$ splits remain saddles at `m = 54, 65`) | **Verified numerically** (full ambient `eigsh`, single-direction L-BFGS-B geodesic kick checks, and high-$`\alpha, \gamma`$ check at `m = 54`) | `POST.md` (Section 5), `algebra_phases/traceless_conformal.py`, `data/traceless_conformal_results.json` |
+| Step-controlled 5D cusp closure merging left conformal-lift and right near-unitized folds past $`n_{\mathrm{cusp}}(g_m)`$ ($`\mathbb{R}`$: `41 → 20`, `23` at `g_m = 1`; $`\mathbb{C}`$: `30 → 15`, `17` at `g_m = 1`) into a non-harmonic near-Ricci-flat limit ($`R \approx 0, W \neq 0`$ at $`\alpha, g_m = 10^4`$) | **5D reduced-slice continuation** (cross-checked to $`1.69 \times 10^{-14}`$); full off-slice ambient stability at $`n \ge n_{\mathrm{cusp}}`$ (`m ≥ 209, 224`) and exact asymptotic cusp law remain open | `POST.md` (Section 5), `algebra_phases/traceless_conformal.py`, `data/traceless_conformal_results.json` |
+| No non-Jordan-origin, non-classical local minima found (8D $`S_n`$-invariant BFGS sweep for $`n = 8..10`$ recovers only deformed `Sym(n−1, ℝ)`; 13 SRG Norton tests are saddles or vanishing; `Triang T(n)` remains a saddle through `n = 17`, `m = 120`, `D = 295,240`; `20/20` leading-mode `T(11..15)` escapes and `50/50` saved random/trace-biased starts reach ODECO) | **Open question** backed by finite-dimensional sweep | `algebra_phases/probe_candidates.py`, `algebra_phases/probe_triang.py`, `algebra_phases/random_basins.py`, `data/*.json` |
+| Standard `AdamW`-trained tiny bilinear MLPs spontaneously form Jordan algebras on group multiplication, or Weyl-flat regular simplices under ReLU superposition | **Negative numerical test** (pure NumPy; see caveats in `POST.md` Section 7) | `bilinear_mlp/`, `data/bilinear_*.json` |
 
 *Prior art note:* The curvature tensor and splitting sit on standard foundations: Singer and Thorpe (1969) for the algebraic Weyl-Ricci-scalar decomposition, Amari and Nagaoka for Fisher-Rao curvature of exponential families, Faraut and Korányi for simple Euclidean Jordan algebras and symmetric cones, Boralevi, Draisma, Horobeț, and Robeva (2017) for the ODECO variety cut out by $`[M_a, M_b] = 0`$, Hall, Rehren, and Shpectorov (2015) for Matsuo algebras, and Vladimir Tkachev and Daniel J. F. Fox on metrized commutative nonassociative algebras. Web search summaries of Fox's *Sectional nonassociativity of metrized algebras* (`arXiv:2211.01073`, *Ann. Mat. Pura Appl.* 203, 2024), *Harmonic cubic homogeneous polynomials...* (*Anal. Math. Phys.*, 2021), and *Killing metrized commutative nonassociative algebras associated with Steiner triple systems* (*J. Algebra*, 2022) cover the same associator-curvature framework, Norton inequality, simplicial cubics, and sharp sectional bounds on Hermitian matrices over Hurwitz algebras; a full PDF line-by-line check of `arXiv:2211.01073` has not been performed, so formal novelty of individual identities is not claimed here.
 
@@ -50,12 +53,14 @@ Read the full narrative (including the wrong scalar-penalty guess, the `coeff_rs
 | ![JNW stability threshold and Matsuo barrier](figures/01_jnw_stability.png) | ![Triang T(n) ambient mode crossing](figures/02_triang_mode_crossing.png) |
 | ![Alpha bifurcation and Sym(9) basin radius](figures/03_alpha_phase_diagram.png) | ![Bilinear MLP negative test](figures/04_bilinear_mlp_falsification.png) |
 
+![Traceless Jordan minima under standard L and 5D cusp closure](figures/05_conformal_cusp_and_traceless.png)
+
 ---
 
 ## Repository Layout
 
 ```text
-├── POST.md                    # Narrative writeup + derivation appendices A, B, and C
+├── POST.md                    # Narrative writeup + derivation appendices A, B, C, and D
 ├── README.md                  # This overview
 ├── pyproject.toml             # Python dependencies (numpy, scipy, matplotlib)
 ├── lean/                      # Lean 4 (v4.36.0) + Mathlib formalization (harmonic-cubic-curv)
@@ -68,10 +73,11 @@ Read the full narrative (including the wrong scalar-penalty guess, the `coeff_rs
 │   ├── alpha_bifurcation.py   # Reduced (a, b, c) energy, large-n fold curve, Sym(9) ambient scan & basin radius
 │   ├── probe_candidates.py    # 8-dim S_n-invariant BFGS sweep on J(n, 2) + 13 SRG Norton/Griess algebras
 │   ├── probe_triang.py        # Triang T(n) = R·1 ⊕ [n−2, 2] ambient eigenvalues and leading-mode escape flows
-│   └── random_basins.py       # Unbiased and trace-biased random L-BFGS-B sweeps
+│   ├── random_basins.py       # Unbiased and trace-biased random L-BFGS-B sweeps
+│   └── traceless_conformal.py # Conformal Weyl invariance, J_n(F_beta)_0^def ambient spectra, and 5D cusp curves
 ├── bilinear_mlp/              # Pure-NumPy bilinear MLP curvature-probe experiments (hand-rolled AdamW)
 ├── scripts/
-│   └── make_figures.py        # Regenerates all 4 PNGs in figures/ directly from data/*.json
+│   └── make_figures.py        # Regenerates all 5 PNGs in figures/ directly from data/*.json
 └── data/                      # Saved JSON datasets backing every table and figure
 ```
 
@@ -98,14 +104,17 @@ uv run python -m algebra_phases.probe_candidates --sn 6 7 8 9 10
 uv run python -m algebra_phases.random_basins --ms 8 15 25 36 45 50 --seeds 4 --out random_basins.json
 uv run python -m algebra_phases.random_basins --suite-m45 --seeds 4
 
-# 6. Bilinear MLP curvature-probe experiments (pure NumPy, writes into data/)
+# 6. Conformal invariance self-test, J_n(F_beta)_0^def ambient spectra (m = 35..65), and 5D cusp curves (~2.5 min)
+uv run python -m algebra_phases.traceless_conformal
+
+# 7. Bilinear MLP curvature-probe experiments (pure NumPy, writes into data/)
 uv run python bilinear_mlp/experiments.py
 uv run python bilinear_mlp/controls.py
 
-# 7. Regenerate all figures from data/*.json
+# 8. Regenerate all figures from data/*.json
 uv run python scripts/make_figures.py
 
-# 8. Verify the Lean 4 proofs and print axioms (downloads Mathlib v4.36.0 cache on first build)
+# 9. Verify the Lean 4 proofs and print axioms (downloads Mathlib v4.36.0 cache on first build)
 cd lean && lake build && lake env lean Audit.lean
 ```
 

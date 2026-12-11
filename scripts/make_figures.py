@@ -381,6 +381,103 @@ def fig4_bilinear_mlp() -> None:
     plt.close(fig)
 
 
+def fig5_conformal_cusp() -> None:
+    d = json.loads((DATA / "traceless_conformal_results.json").read_text())
+    std = d["ambient"]["std_L"]
+    sec = d["secondary_splits"]
+    trajs = d["cusps_5d"]["trajectories"]
+    cusps = d["cusps_5d"]["cusp_table"]
+
+    fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(13.4, 4.25))
+
+    # Panel A: Full ambient lam_min of J_n(F_beta)_0^def under standard L
+    ax1.axhspan(0, 4.5, color=POS_BG, alpha=0.75, zorder=0)
+    ax1.axhspan(-10.4, 0, color=NEG_BG, alpha=0.52, zorder=0)
+    ax1.axhline(0, color=INK, lw=1.0, zorder=1)
+    fam_cfg = [
+        (1, BLUE, "o", r"$\mathrm{Sym}_0(n,\mathbb{R})^{\mathrm{def}}$ ($n=9,10$)"),
+        (2, TEAL, "s", r"$\mathrm{Herm}_0(n,\mathbb{C})^{\mathrm{def}}$ ($n=6,7,8$)"),
+        (4, AMBER, "^", r"$\mathrm{Herm}_0(n,\mathbb{H})^{\mathrm{def}}$ ($n=5,6$)"),
+    ]
+    for beta, col, mk, lab in fam_cfg:
+        sub = sorted([r for r in std if r["beta"] == beta], key=lambda r: r["m"])
+        ax1.plot([r["m"] for r in sub], [r["eigs"][0] * 1e3 for r in sub], color=col, lw=1.6, ls="--", alpha=0.7, zorder=2)
+        ax1.scatter([r["m"] for r in sub], [r["eigs"][0] * 1e3 for r in sub], color=col, marker=mk, s=56, zorder=4, edgecolor="white", lw=0.6, label=lab)
+    ax1.scatter([r["m"] for r in sec], [r["eigs"][0] * 1e3 for r in sec], color=CORAL, marker="X", s=68, zorder=5, edgecolor="white", lw=0.5, label=r"Split $(n{-}2,2)$ saddles")
+
+    by_name = {r["name"]: r for r in std}
+    annots = [
+        ("Herm_0(7,C)", "Herm₀(7,ℂ)\n$m=48$", (41.8, 2.75), TEAL),
+        ("Sym_0(10,R)", "Sym₀(10,ℝ)\n$m=54$", (53.0, 2.95), BLUE),
+        ("Herm_0(8,C)", "Herm₀(8,ℂ)\n$m=63$", (62.2, 3.68), TEAL),
+        ("Herm_0(6,H)", "Herm₀(6,ℍ)\n$m=65$", (65.4, 0.24), AMBER),
+    ]
+    for nm, txt, xyt, col in annots:
+        r = by_name[nm]
+        ax1.annotate(txt, xy=(r["m"], r["eigs"][0] * 1e3), xytext=xyt, fontsize=6.9, color=col, ha="center",
+                     arrowprops=dict(arrowstyle="-", color=col, lw=0.7))
+    ax1.text(33.2, 4.02, r"$\lambda_{\min} > 0$ (strict minima of std $\mathcal{L}$)", fontsize=7.1, color="#065f46", style="italic")
+    ax1.set_xlim(32.0, 70.4)
+    ax1.set_ylim(-10.4, 4.5)
+    ax1.set_xlabel(r"Dimension  $m = \dim J_n(\mathbb{F}_\beta) - 1$")
+    ax1.set_ylabel(r"Ambient $\lambda_{\min}$ under std $\mathcal{L}$ ($\times 10^{-3}$)")
+    ax1.set_title(r"A.  New standard-$\mathcal{L}$ minima ($m = 48..65$)")
+    ax1.legend(loc="lower left", fontsize=6.9)
+
+    # Panel B: Left fold alpha_left / alpha_std vs n terminating at cusp stars
+    tcfg = [
+        ("beta1_gm_1", BLUE, "o", "-", r"$\mathbb{R}$, $g_m=1$"),
+        ("beta1_gm_1e4", BLUE, "s", "--", r"$\mathbb{R}$, $g_m=10^4$"),
+        ("beta2_gm_1", TEAL, "o", "-", r"$\mathbb{C}$, $g_m=1$"),
+        ("beta2_gm_1e4", TEAL, "s", "--", r"$\mathbb{C}$, $g_m=10^4$"),
+    ]
+    for key, col, mk, ls, lab in tcfg:
+        pts = trajs[key]
+        folds = [p for p in pts if not p["smooth"]]
+        sm = next((p for p in pts if p["smooth"]), None)
+        xs = [p["n"] for p in folds]
+        ys = [p["fold_am"] for p in folds]
+        if sm is not None:
+            ax2.plot(xs + [sm["n"]], ys + [sm["pinch_am"]], color=col, lw=1.6, ls=ls, alpha=0.85, zorder=2)
+            ax2.scatter([sm["n"]], [sm["pinch_am"]], color=col, marker="*", s=120, zorder=5, edgecolor="white", lw=0.5)
+        else:
+            ax2.plot(xs, ys, color=col, lw=1.6, ls=ls, alpha=0.85, zorder=2)
+        ax2.scatter(xs, ys, color=col, marker=mk, s=26, zorder=4, label=f"{lab} ($n_{{\\mathrm{{cusp}}}}={sm['n']}$)" if sm else lab)
+    ax2.axhline(0.20, color=MUTED, lw=0.85, ls=":")
+    ax2.axhline(0.50, color=MUTED, lw=0.85, ls=":")
+    ax2.text(23.7, 0.212, r"unital right fold ($g_m=1$)", fontsize=6.4, color=MUTED, ha="right")
+    ax2.text(23.7, 0.512, r"unital right fold ($g_m\to\infty$)", fontsize=6.4, color=MUTED, ha="right")
+    ax2.scatter([], [], color=SLATE, marker="*", s=95, label=r"first fold-free rank ($\star$)")
+    ax2.set_xlim(6.5, 24.1)
+    ax2.set_ylim(-0.02, 0.80)
+    ax2.set_xlabel(r"Rank  $n$  in  $J_n(\mathbb{F}_\beta)_0$")
+    ax2.set_ylabel(r"Left fold / pinch ratio  $\alpha / \alpha_{\mathrm{std}}$")
+    ax2.set_title(r"B.  Left folds rise into cusp closure")
+    ax2.legend(loc="lower right", fontsize=6.7, bbox_to_anchor=(0.99, 0.01))
+
+    # Panel C: Pinch ratio at n_cusp vs g_m
+    gx = np.geomspace(0.07, 1.8e4, 240)
+    ax3.plot(gx, 3.0 * gx / (4.0 * gx + 6.0), color=INK, lw=1.9, label=r"$\frac{3g_m}{4g_m+6}$ (empirical ref.)", zorder=2)
+    ax3.plot(gx, gx / (2.0 * gx + 3.0), color=SLATE, lw=1.35, ls="--", label=r"$\frac{g_m}{2g_m+3}$ (unital right fold)", zorder=2)
+    c1 = cusps["beta1"]
+    c2 = cusps["beta2"]
+    ax3.scatter([r["gm"] for r in c1], [r["pinch_am"] for r in c1], color=BLUE, marker="o", s=40, zorder=4, label=r"$\mathbb{R}$ pinch at $n_{\mathrm{cusp}}$")
+    ax3.scatter([r["gm"] for r in c2], [r["pinch_am"] for r in c2], color=TEAL, marker="s", s=34, zorder=5, facecolors="none", lw=1.4, label=r"$\mathbb{C}$ pinch at $n_{\mathrm{cusp}}$")
+    ax3.axhline(0.75, color=MUTED, lw=0.8, ls=":")
+    ax3.text(0.085, 0.766, "asymptote 3/4", fontsize=7.1, color=MUTED)
+    ax3.set_xscale("log")
+    ax3.set_xlim(0.07, 1.8e4)
+    ax3.set_ylim(0.0, 0.84)
+    ax3.set_xlabel(r"Scalar weight multiplier  $g_m = m(m-1)\gamma$")
+    ax3.set_ylabel(r"Pinch ratio  $\alpha_{\mathrm{pinch}} / \alpha_{\mathrm{std}}$")
+    ax3.set_title(r"C.  Pinch location across $g_m$ (5D slice)")
+    ax3.legend(loc="lower right", fontsize=7.0)
+
+    fig.tight_layout(w_pad=2.1)
+    fig.savefig(FIGS / "05_conformal_cusp_and_traceless.png", bbox_inches="tight")
+    plt.close(fig)
+
+
 def main() -> None:
     setup_style()
     FIGS.mkdir(parents=True, exist_ok=True)
@@ -388,7 +485,8 @@ def main() -> None:
     fig2_triang_mode_crossing()
     fig3_alpha_phase_diagram()
     fig4_bilinear_mlp()
-    print("[OK] Wrote 4 PNG figures to", FIGS)
+    fig5_conformal_cusp()
+    print("[OK] Wrote 5 PNG figures to", FIGS)
 
 
 if __name__ == "__main__":

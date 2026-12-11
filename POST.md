@@ -1,12 +1,12 @@
-# When Non-Associativity Freezes: A Stability Threshold at Dimension 45 for Euclidean Jordan Algebras
+# When Non-Associativity Freezes: Euclidean Jordan Thresholds, Conformal Lifts, and Cusp Closure
 
-*A Lean 4 curvature identity, three short derivations, a mode-crossing ambush at dimension 105, a subtle software bug, and a negative bilinear-MLP probe.*
+*A Lean 4 curvature identity, four short derivations, a mode-crossing ambush at dimension 105, a subtle software bug, symmetry-broken traceless Jordan minima that refute our first two conjectures, and a negative bilinear-MLP probe.*
 
 > **How this started:** This came out of an exploratory, AI-assisted session combining Python experiments with Lean 4 around a basic question in representation: when we encode systems in continuous vector spaces, when does a coupled algebraic rule stop factoring back into independent scalar switches?
 >
-> Symmetric matrices (two-way interactions) always diagonalize into independent modes; three-way interactions don't. Reducing the question to a single polynomial on symmetric 3-tensors surfaced a sharp lower bound, formalized here in Lean 4, and a dimensional shift starting at dimension 45, where Euclidean Jordan algebras (the matrix algebras underlying quantum observables and Wishart statistics) lock into locally stable basins.
+> Symmetric matrices (two-way interactions) always diagonalize into independent modes; three-way interactions don't. Reducing the question to a single polynomial on symmetric 3-tensors surfaced a sharp lower bound, formalized here in Lean 4, a dimensional shift starting at dimension 45 under the standard energy where Euclidean Jordan algebras lock into locally stable basins, and (after exploiting conformal invariance of the Weyl tensor) a second family of symmetry-broken, near-unitized traceless Jordan minima starting at dimension 44 at low traceless-Ricci weight and dimensions 48, 54, 63, and 65 under the standard energy.
 >
-> *Scope:* Results below are separated into kernel-checked Lean 4 proofs, short analytic derivations, numerical sweeps, open conjectures, and negative tests (including a bilinear-MLP probe), with Fox (`arXiv:2211.01073`) noted as the closest prior work.
+> *Scope:* Results below are separated into kernel-checked Lean 4 proofs, short analytic derivations, numerical sweeps, refuted and revised conjectures, and negative tests (including a bilinear-MLP probe), with Fox (`arXiv:2211.01073`) noted as the closest prior work.
 
 ---
 
@@ -26,9 +26,11 @@ where $`G_{ab} = \mathrm{tr}(M_a M_b)`$ is the flattening Gram matrix and $`h_a 
 
 The global zeros ($`\mathcal{L}(T) = 0`$) are completely classical: commuting symmetric matrices diagonalize simultaneously, so after an orthogonal rotation $T$ is **ODECO** (orthogonally decomposable). That is just diagonal multiplication $`e_i \star e_j = \lambda_i \delta_{ij} e_i`$ ($`\sum_i \lambda_i^2 = 1`$), i.e., independent scalar switches with zero cross-talk.
 
-Wait until the dimension reaches $m = 45$, though, and something unexpected locks in. A slightly *trace-deformed* copy of the $`9 \times 9`$ real symmetric Jordan algebra $`\mathrm{Sym}(9, \mathbb{R})`$ freezes into a **strict Morse-Bott local minimum** of $`\mathcal{L}(T)`$ at strictly positive curvature, surrounded by an energy barrier in every normal direction. Moreover, bumping only the scalar-curvature weight from $`1`$ to $`\frac{3}{2}`$ of its standard value turns **literal, undeformed** simple Euclidean Jordan algebras ($`X \circ Y = \frac{1}{2}(XY + YX)`$) into exact critical points across all five Jordan-von Neumann-Wigner (JNW) families, with strict local minima past the rank threshold $`n_\star(\beta) = 4 + 4/\beta`$.
+Wait until the dimension reaches $m = 45$, though, and something unexpected locks in. A slightly *trace-deformed* copy of the $`9 \times 9`$ real symmetric Jordan algebra $`\mathrm{Sym}(9, \mathbb{R})`$ freezes into a **strict Morse-Bott local minimum** of $`\mathcal{L}(T)`$ at strictly positive curvature, surrounded by an energy barrier in every normal direction. Bumping only the scalar-curvature weight from $`1`$ to $`\frac{3}{2}`$ of its standard value turns **literal, undeformed** simple Euclidean Jordan algebras ($`X \circ Y = \frac{1}{2}(XY + YX)`$) into exact critical points across all five Jordan-von Neumann-Wigner (JNW) families, with strict local minima past the rank threshold $`n_\star(\beta) = 4 + 4/\beta`$.
 
-This post documents what happened when we tried to break every piece of that observation. Several clean intuitions failed on contact with code or exact algebra; what survived is compact, explicit, and reproducible.
+At first glance, those unital Jordan algebras looked like the whole story (and dialing down the traceless-Ricci weight $`\alpha`$ appeared to erase them altogether). Both guesses turned out to be false. Because the Weyl tensor $W(T)$ is strictly invariant under conformal trace shifts $`T \mapsto T + 3\sigma\,\mathrm{sym}_3(w \otimes I)`$, the *traceless* Jordan algebra $`J_n(\mathbb{F}_\beta)_0`$ spawns a second family of symmetry-broken, near-unitized strict Morse-Bott minima $`J_n(\mathbb{F}_\beta)_0^{\mathrm{def}}`$: at arbitrarily small $`\alpha > 0`$ starting at $m = 44$, and under **both** standard $`\mathcal{L}`$ and shifted $`\mathcal{L}_\star`$ across $`\mathbb{R}`$, $`\mathbb{C}`$, and $`\mathbb{H}`$ at $`m = 48, 54, 63, 65`$.
+
+This post documents what happened when we tried to break every piece of that picture. Several clean intuitions (including our own first two conjectures) failed on contact with code or exact algebra; what survived is compact, explicit, and reproducible.
 
 ---
 
@@ -161,18 +163,105 @@ Holding $`\gamma = g_m / (m(m-1))`$ genuinely fixed ([`algebra_phases/alpha_bifu
 
 ---
 
-## 5. Two open conjectures (and clear limits)
+## 5. Conformal shift invariance, traceless Jordan minima, and cusp closure
 
-What holds up here belongs to nonassociative algebra, ODECO optimization, and information geometry. It is not a derivation of quantum mechanics (indeed, complex rank `2..6` systems including qubits and qutrits are all unstable here), and it does not speed up practical ODECO solvers (since blind L-BFGS already misses `Sym(9)` cleanly). Two crisp open questions remain:
+After Section 4, it was tempting to make two clean conjectures:
 
-1. **Conjecture 1 (Local minima of $`\mathcal{L}`$ and $`\mathcal{L}_\star`$):** On $`S(\mathrm{Sym}^3(\mathbb{R}^m))`$, are the only strict Morse-Bott local minima (a) under $`\mathcal{L}_\star(T)`$, ODECO tensors and undeformed simple Euclidean Jordan algebras with $`n > 4 + 4/\beta`$, and (b) under standard $`\mathcal{L}(T)`$, ODECO tensors and *balanced orthogonal direct sums* ($`w_r^2 \propto \mathcal{L}(\hat{T}_r)^{-1}`$) of trace-deformed simple Euclidean Jordan algebras, each with $`n_r > 4 + 4/\beta`$? *(Finite sweeps cannot rule out tiny-volume exotic islands, and `Triang T(n)` remaining negative past `n = 17` is empirical.)*
-2. **Conjecture 2 (Low-$`\alpha`$ ODECO benignness):** For $`0 < \alpha < \frac{1}{5}\alpha_{\mathrm{std}}`$ and $`\gamma = \gamma_{\mathrm{std}}`$ (safely below the fold and ambient instability of every Jordan family), is $`\mathcal{L}_{\alpha,\gamma}`$ globally free of spurious local minima on $`S(\mathrm{Sym}^3(\mathbb{R}^m))`$ in every dimension $m$?
+1. **Initial Conjecture 1 (unital-EJA uniqueness):** the only strict Morse-Bott local minima are (a) under $`\mathcal{L}_\star`$, ODECO and undeformed simple Euclidean Jordan algebras with $`n > 4 + 4/\beta`$, and (b) under standard $`\mathcal{L}`$, ODECO and balanced orthogonal direct sums of trace-deformed simple Euclidean Jordan algebras with $`n_r > 4 + 4/\beta`$.
+2. **Initial Conjecture 2 (low-$`\alpha`$ ODECO benignness):** for $`0 < \alpha < \frac{1}{5}\alpha_{\mathrm{std}}`$ and $`\gamma = \gamma_{\mathrm{std}}`$, below every unital Jordan fold and ambient instability, $`\mathcal{L}_{\alpha,\gamma}`$ has no spurious local minima in any dimension $m$.
 
-*(Also open on the proof side: finishing the symbolic all-$`n`$ positivity check on the remaining `Aut(J)` isotypic Hessian blocks of $`\mathcal{L}_\star`$ for $`n > 4 + 4/\beta`$.)*
+**Both conjectures (1a, 1b, and 2) are false.** The mechanism is a three-line conformal symmetry of the Weyl tensor ([Appendix D](#appendix-d-conformal-weyl-invariance-and-the-ricci-selection-law), verified in [`algebra_phases/traceless_conformal.py`](algebra_phases/traceless_conformal.py), [`data/traceless_conformal_results.json`](data/traceless_conformal_results.json)):
+
+**1. Conformal Weyl invariance and the $`\alpha = 0`$ lift.** For *any* symmetric 3-tensor $`T \in \mathrm{Sym}^3(\mathbb{R}^m)`$, vector $`w \in \mathbb{R}^m`$, and scalar $`\sigma \in \mathbb{R}`$, shifting $`T_\sigma = T + 3\sigma\,\mathrm{sym}_3(w \otimes I)`$ alters the algebraic curvature tensor solely by a Kulkarni-Nomizu product with $I$. Because the Weyl tensor $W$ projects orthogonally onto the kernel of Ricci contraction, for every $`m \ge 4`$
+
+```math
+W\bigl(T + 3\sigma\,\mathrm{sym}_3(w \otimes I)\bigr) = W(T)
+```
+
+identically (verified to max relative error $`3.64 \times 10^{-15}`$ at $`m = 4, 6, 10, 15`$), so $`W(T) = W(T_\circ)`$ sees only the harmonic projection $`T_\circ = T - \frac{3}{m+2}\mathrm{sym}_3(h \otimes I)`$. Splitting any unit tensor as $`T(u, w) = \sqrt{u}\,T_0 + \sqrt{1 - u}\,W_w`$, where $`T_0 \in S(\mathcal{H}^3(\mathbb{R}^m))`$ is unit harmonic with $`W_0 := \frac{1}{2}\lVert W(T_0)\rVert_F^2 > 0`$ and $`W_w := \sqrt{\frac{3}{m+2}}\,\mathrm{sym}_3(w \otimes I)`$ ($`\lVert w\rVert = 1`$, $`k := \frac{m+2}{3}`$, $`u_0 := \frac{m-1}{m+2}`$), turns $`\mathcal{L}_{0,\gamma}`$ into a strictly convex quadratic in $u$ independent of $w$:
+
+```math
+\mathcal{L}_{0,\gamma}\bigl(T(u, w)\bigr) = W_0\,u^2 + \gamma k^2 (u - u_0)^2, \qquad u_\star(\gamma) = \frac{\gamma k^2}{W_0 + \gamma k^2}\,u_0 \in (0, u_0).
+```
+
+Hence at $`\alpha = 0`$ and **every** $`\gamma > 0`$, any non-Weyl-flat local minimum $`T_0`$ of $`\frac{1}{2}\lVert W\rVert_F^2`$ on the harmonic sphere lifts to a sphere $`S^{m-1}`$ of degenerate minima at $`\lVert h_\star\rVert^2 = 1 + \frac{(k-1)W_0}{W_0 + \gamma k^2} > 1`$.
+
+**2. Symmetry-breaking $`\mathrm{Ric}_0`$ selection of the $`(n - 1, 1)`$ spike.** Turning on infinitesimal $`\alpha > 0`$ breaks the $`S^{m-1}`$ degeneracy by minimizing $`\lVert \mathrm{Ric}_0(T(u_\star(\gamma), w))\rVert_F^2`$. On any unit harmonic Einstein cubic $`T_0`$ ($`h = 0`$, $`G = \frac{1}{m}I`$), Appendix D derives the exact matrix and norm laws (verified to $`7.21 \times 10^{-16}`$ on $`\mathrm{Sym}_0(9, \mathbb{R})`$, $m = 44$):
+
+```math
+\mathrm{Ric}_0\bigl(c T_0 + 3\sigma\,\mathrm{sym}_3(w \otimes I)\bigr) = (m - 2)\sigma\!\left[c M_w + \sigma\!\left(w w^\top - \tfrac{1}{m}I\right)\right],
+```
+
+```math
+\lVert \mathrm{Ric}_0\rVert_F^2 = (m - 2)^2\sigma^2\!\left(\frac{c^2}{m} + \sigma^2\frac{m-1}{m} + 2c\sigma\,T_0(w, w, w)\right).
+```
+
+When $`T_0`$ is the normalized trace-free part $`J_n(\mathbb{F}_\beta)_0`$ of a simple Euclidean Jordan algebra ($`m = \dim J_n(\mathbb{F}_\beta) - 1`$), $`T_0(w, w, w)`$ is a positive multiple of $`\mathrm{tr}_J(w^3)`$. By the spectral theorem and a two-line second-variation check (Appendix D), for $`c\sigma > 0`$ the **unique** Morse-Bott minimizer on $`S(J_n(\mathbb{F}_\beta)_0)`$ is the rank-1-spike matrix $`w_\star = \mathrm{diag}(1, \dots, 1, -(n - 1)) / \sqrt{n(n - 1)}`$ (on `Sym₀(9, ℝ)` at $`u_0`$, $`\lVert \mathrm{Ric}_0\rVert_F^2`$ steps strictly downward from `0.020837` at `(1, 8)` to `0.015355` at `(8, 1)`). Every intermediate split $`(n - k, k)`$ with $`2 \le k \le n - 2`$ is strictly a saddle. The spike splits $`J_n(\mathbb{F}_\beta)_0 = \mathbb{R} w_\star \oplus \mathbb{F}_\beta^{n-1} \oplus J_{n-1}(\mathbb{F}_\beta)_0`$ and breaks symmetry from $`\mathrm{Aut}(J_n)`$ to the stabilizer of a primitive idempotent: $`O(n - 1)`$ ($`\mathbb{R}`$), $`S(U(n - 1) \times U(1))/\mathbb{Z}_n`$ ($`\mathbb{C}`$, dimension $`(n - 1)^2`$), or $`\mathrm{Sp}(n - 1)\cdot\mathrm{Sp}(1)`$ ($`\mathbb{H}`$, dimension $`(n - 1)(2n - 1) + 3`$). Notice that flipping the sign of $`\sigma`$ gives the exact same tensor with $`-w_\star`$.
+
+**3. Low-$`\alpha`$ refutation of Conjecture 2 (starting at $m = 44$).** Full ambient `FastSphereHessian` checks confirm that these rank-1-spike conformal lifts immediately become strict Morse-Bott local minima at small $`\alpha > 0`$ across all three classical Hurwitz families, starting one dimension below `Sym(9, ℝ)` at **`Sym₀(9, ℝ)` ($`m = 44`$, $`D = 15{,}180`$)**, both at $`\gamma = \gamma_{\mathrm{std}}`$ ($`g_m = 1`$) and at $`\gamma = 1.0`$ ($`g_m = m(m - 1)`$, $`h^2 \approx 1.001`$):
+
+| Algebra (`m`, `aut`) | $`\alpha / \alpha_{\mathrm{std}}`$ | $`g_m = m(m - 1)\gamma`$ | $`\mathcal{L}_{\alpha,\gamma}`$ | $`\mathcal{L}_{\mathrm{std}}`$ | $`\lVert g_R\rVert`$ | $`\lVert h\rVert^2`$ | Ambient $`\lambda_{\min}`$ |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `Sym₀(9, ℝ)` (`44`, `28`) | `0.001` | `1.0` | `0.008525` | `0.009862` | `4.8e-17` | `2.1247` | `+2.26e-5` |
+| `Sym₀(9, ℝ)` (`44`, `28`) | `0.004` | `1.0` | `0.008529` | `0.009834` | `5.0e-17` | `2.1235` | `+9.25e-5` |
+| `Sym₀(9, ℝ)` (`44`, `28`) | `0.010` | `1892.0` | `0.009256` | `0.009963` | `1.8e-14` | `1.0006` | `+1.172e-4` |
+| `Sym₀(9, ℝ)` (`44`, `28`) | `0.016` | `1892.0` | `0.009261` | `0.009952` | `2.4e-14` | `1.0006` | `+1.918e-4` |
+| `Herm₀(7, ℂ)` (`48`, `36`) | `0.002` | `1.0` | `0.009536` | `0.010851` | `6.5e-17` | `2.3719` | `+4.07e-5` |
+| `Herm₀(7, ℂ)` (`48`, `36`) | `0.020` | `2256.0` | `0.010461` | `0.011072` | `9.9e-15` | `1.0007` | `+1.891e-4` |
+| `Herm₀(6, ℍ)` (`65`, `58`) | `0.002` | `1.0` | `0.008579` | `0.009484` | `2.1e-12` | `2.6714` | `+2.58e-5` |
+
+Consistent with first-order degenerate perturbation theory along $`S^{m-1}`$, the lowest normal eigenvalue grows linearly in $`\alpha`$ (`+2.26e-5` to `+9.25e-5` on `Sym₀(9, ℝ)` as $`\alpha / \alpha_{\mathrm{std}}`$ quadruples from `0.001` to `0.004`). Thus lowering $`\alpha`$ removes the *unital* `Sym(9, ℝ)` basin (Section 4), yet simultaneously spawns stable conformal-lift traps at $`\alpha \ll \alpha_{\mathrm{std}}`$ for every $`\gamma > 0`$.
+
+**4. Full-ambient refutation of Conjecture 1(a) and 1(b) under standard $`\mathcal{L}`$ and $`\mathcal{L}_\star`$.** The same 5-dimensional $`\mathrm{Aut}(J_{n-1}(\mathbb{F}_\beta))`$-invariant slice of $`\mathrm{Sym}^3(J_n(\mathbb{F}_\beta)_0)`$ (parameters $`(x, y, z, p, q)`$ for $`w_\star^3`$, $`w_\star v^2`$, $`w_\star s^2`$, $`v^2 s`$, and $`s^3`$) also carries a *right-hand* near-unitized branch at $`\alpha = \alpha_{\mathrm{std}}`$, denoted $`J_n(\mathbb{F}_\beta)_0^{\mathrm{def}}`$. Here $`y \approx z`$ have the same sign and $`p/q \approx 1.05\text{--}1.10`$, so $`w_\star`$ behaves like an approximate emergent identity appended onto the traceless Jordan product without restoring full $`\mathrm{Aut}(J_n)`$ symmetry. Full ambient `FastSphereHessian` checks establish **strict Morse-Bott local minima across all three Hurwitz algebras under standard $`\mathcal{L}`$ (and on all three lowest-rank winners under shifted $`\mathcal{L}_\star`$):**
+
+| Family ($`J_n(\mathbb{F}_\beta)_0^{\mathrm{def}}`$) | $m$ | $D$ | $`\mathcal{L}_{\mathrm{std}}`$ | $`\lVert g_R\rVert`$ | $`\lVert h\rVert^2`$ | $`J_{\mathrm{rms}}`$ | `aut` | $`\lambda_{\min}`$ ($`\mathcal{L}_{\mathrm{std}}`$) | $`\lambda_{\min}`$ ($`\mathcal{L}_\star`$) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `Sym₀(9, ℝ)` | `44` | `15,180` | `0.00868299` | `2.7e-16` | `2.1496` | `0.0912` | `28` | `-0.002216` (saddle) | not run |
+| **`Sym₀(10, ℝ)`** | **`54`** | **`27,720`** | `0.00730452` | `4.0e-17` | `2.1863` | `0.0784` | `36` | **`+0.001627`** | **`+0.001664`** |
+| `Herm₀(6, ℂ)` | `35` | `7,770` | `0.01290424` | `5.0e-17` | `2.3605` | `0.1119` | `25` | `-0.006666` (saddle) | not run |
+| **`Herm₀(7, ℂ)`** | **`48`** | **`19,600`** | `0.00970013` | `2.3e-17` | `2.4010` | `0.1025` | `36` | **`+0.001752`** | **`+0.001805`** |
+| **`Herm₀(8, ℂ)`** | **`63`** | **`43,680`** | `0.00752975` | `2.3e-17` | `2.4264` | `0.0775` | `49` | **`+0.003037`** | not run |
+| `Herm₀(5, ℍ)` | `44` | `15,180` | `0.01292655` | `1.7e-15` | `2.7124` | `0.1044` | `39` | `-0.003452` (saddle) | not run |
+| **`Herm₀(6, ℍ)`** | **`65`** | **`47,905`** | `0.00869698` | `1.5e-13` | `2.7000` | `0.0879` | `58` | **`+0.001956`** | **`+0.002017`** |
+
+*(Under $`\mathcal{L}_\star`$, $`g_m = 1.5`$: `Herm₀(7, ℂ)` has $`E = 0.00999829`$, $`\lVert g_R\rVert = 4.5 \times 10^{-16}`$, $`h^2 = 1.9598`$; `Sym₀(10, ℝ)` has $`E = 0.00747181`$, $`\lVert g_R\rVert = 1.5 \times 10^{-16}`$, $`h^2 = 1.8069`$; `Herm₀(6, ℍ)` has $`E = 0.00893438`$, $`\lVert g_R\rVert = 3.5 \times 10^{-10}`$, $`h^2 = 2.1614`$.)*
+
+These four standard-$`\mathcal{L}`$ minima (`m = 48, 54, 63, 65`) cannot be disguised unital EJAs or orthogonal direct sums of them: below dimension `70`, the only super-threshold simple EJA dimensions are `45, 49, 55, 64, 66` (and the smallest balanced sum of two is `45 + 45 = 90`, while adding an ODECO `ℝ` or zero-padding is unstable). All four are full rank (`min_G_eig = 0.01485..0.02002`, effective rank `r_G = 46.06..62.17`), Weyl-dominated with small but nonzero traceless Ricci energy (`f_W = 0.909..0.932`, `f_R = 0.0008..0.0013`), and strictly non-Jordan and non-power-associative (`power_assoc_def = 0.0829, 0.1030, 0.0939, 0.1088` across `m = 54, 48, 63, 65`). Notice also that under standard $`\mathcal{L}`$, `Sym(9, ℝ)^def` (`m = 45`) remains the *lowest* verified spurious minimum overall (`Sym₀(9, ℝ)` and `Herm₀(5, ℍ)` at `m = 44` are saddles at $`\alpha = \alpha_{\mathrm{std}}`$), whereas complex `Herm₀(7, ℂ)^def` (`m = 48`) and quaternionic `Herm₀(6, ℍ)^def` (`m = 65`) lock in one dimension *below* their unital parents (`49` and `66`).
+
+Three additional full-ambient checks round out this branch:
+
+- **Finite basins under L-BFGS-B kicks:** Taking a single fixed-seed random geodesic kick per angle $`\theta \in \{0.05, 0.15, 0.20, 0.25, 0.30\}`$ rad (seed equal to `m`, `gtol = 1e-10`) under standard $`\mathcal{L}`$ returned to the minimum at `0.05, 0.15` rad on `Herm₀(7, ℂ)` (escaping to ODECO, $`\mathcal{L} \le 2.0 \times 10^{-11}`$, at `0.20..0.30`), returned at `0.05..0.25` rad on `Sym₀(10, ℝ)` (escaping at `0.30`, $`\mathcal{L} = 1.4 \times 10^{-11}`$), and returned at all five angles `0.05..0.30` rad on `Herm₀(8, ℂ)` (`max |g_R| = 1.36e-9`). *(Single-direction kicks confirm nonzero capture radius, not multi-seed probabilities.)*
+- **Secondary $`(n - 2, 2)`$ splits stay saddles under standard $`\mathcal{L}`$:** Optimizing the 7-dimensional $`O(n - 2) \times O(2)`$-invariant slice yields critical saddles at both `Sym₀(10, ℝ) (8, 2)` (`m = 54`, `L = 0.00735960`, `|g_R| = 6.0e-11`, `aut = 29`, `λ_min = -0.008917`) and `Sym₀(11, ℝ) (9, 2)` (`m = 65`, `L = 0.00626021`, `|g_R| = 2.8e-11`, `aut = 37`, `λ_min = -0.007203`).
+- **High-$`\alpha`$, high-$`\gamma`$ ambient stability toward Ricci-flatness:** On `Sym₀(10, ℝ)^def` (`m = 54`), raising $`(\alpha / \alpha_{\mathrm{std}}, g_m)`$ through `(1, 100)`, `(50, 100)`, `(1, 2862)`, and `(50, 2862)` keeps the full ambient Hessian strictly positive (`λ_min = +0.001737, +0.001742, +0.001738, +0.001743`) while driving `f_R` down from `3.16e-3` to `4.94e-7` (at `g_m = 100`, `h² = 1.01269`) and from `3.23e-3` to `5.00e-7` (at `γ = 1.0`, `h² = 1.00044`), approaching a non-harmonic, near-Ricci-flat (`R ≈ 0, W ≠ 0`) algebra.
+
+![New standard-L minima J_n(F_beta)_0^def at m=48..65, left-fold trajectories terminating in 5D cusp closure, and pinch ratio vs g_m](figures/05_conformal_cusp_and_traceless.png)
+
+**5. Step-controlled 5D cusp closure ($`\beta \in \{1, 2\}`$).** At low super-threshold rank, the left conformal-lift branch ends in a saddle-node fold at small $`\alpha`$ (e.g., at $`g_m = 1`$, `0.00420× α_std` on `Sym₀(9, ℝ)` and `0.00726×` on `Herm₀(7, ℂ)`; at $`g_m = 10^4`$, `0.01744×` and `0.03596×`), separated by a gap from the right near-unitized branch. Writing the exact 5-variable reduced polynomial `red_energy_5d` on the $`\mathrm{Aut}(J_d(\mathbb{F}_\beta))`$-invariant slice ($`d = n - 1`$, cross-checked against full 3-tensor `loss_and_grad` to relative error $`1.69 \times 10^{-14}`$ at `m = 44, 48`) and tracing outward from the exact $`\alpha = 0`$ minimum with strict step-controlled complex-step Newton continuation (`700` log-spaced points on $`[10^{-4}, 2]`$ plus `79` points to $`10^4`$, rejecting any jump $`\lVert \Delta u\rVert > 0.02`$ and bisecting folds over 28 steps) reveals that the left fold climbs rapidly with $n$ and **annihilates with the right fold in a cusp** at a finite rank $`n_{\mathrm{cusp}}(g_m)`$ (Figure 5, Panels B and C):
+
+| $`g_m = m(m - 1)\gamma`$ | `0.1` | `0.25` | `0.5` | `1` | `2` | `5` | `10` | `50` | `100` | `10^4` |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| $`\mathbb{R}`$ ($`\beta = 1`$) $`n_{\mathrm{cusp}}`$ (`m`) | `41` (`860`) | `30` (`464`) | `25` (`324`) | `23` (`275`) | `22` (`252`) | `21` (`230`) | `20` (`209`) | `20` (`209`) | `20` (`209`) | `20` (`209`) |
+| $`\mathbb{R}`$ pinch $`\alpha / \alpha_{\mathrm{std}}`$ | `0.0496` | `0.1096` | `0.1851` | `0.2954` | `0.4209` | `0.5509` | `0.5914` | `0.6623` | `0.6718` | `0.6814` |
+| $`\mathbb{C}`$ ($`\beta = 2`$) $`n_{\mathrm{cusp}}`$ (`m`) | `30` (`899`) | `23` (`528`) | `19` (`360`) | `17` (`288`) | `16` (`255`) | `16` (`255`) | `15` (`224`) | `15` (`224`) | `15` (`224`) | `15` (`224`) |
+| $`\mathbb{C}`$ pinch $`\alpha / \alpha_{\mathrm{std}}`$ | `0.0489` | `0.1127` | `0.1877` | `0.2996` | `0.4209` | `0.5831` | `0.6259` | `0.7110` | `0.7211` | `0.7314` |
+| Empirical ref. $`\frac{3g_m}{4g_m + 6}`$ | `0.0469` | `0.1071` | `0.1875` | `0.3000` | `0.4286` | `0.5769` | `0.6522` | `0.7282` | `0.7389` | `0.7499` |
+
+*(At $`\alpha / \alpha_{\mathrm{std}} = 10^4, g_m = 10^4`$, the uninterrupted 5D branch ends at a non-harmonic, near-Ricci-flat point: `h² = 1.00014`, `‖Ric₀‖² = 1.94e-13`, `R₀ = 2.19e-7`, `½‖W‖² = 0.002189` for `β = 1, n = 20`; and `h² = 1.00015`, `‖Ric₀‖² = 2.04e-13`, `R₀ = 2.25e-7`, `½‖W‖² = 0.002248` for `β = 2, n = 15`. Two caveats apply: first, `3g_m / (4g_m + 6)` is purely an **empirical reference curve**, matching within `0.008` for `g_m ≤ 2` while sitting above the discrete `n_cusp` pinch at large `g_m`, by up to `0.0685` on `β = 1` at `g_m = 10^4`; second, the 5D continuation checks only the 4 in-slice tangent directions (`min_ev5 ≥ 1.24e-5`). Full off-slice ambient Hessian spectra across the pinch at `n ≥ n_cusp`, where `m ≥ 209` (`D ≥ 1,543,465`) for `ℝ` and `m ≥ 224` (`D ≥ 1,898,400`) for `ℂ`, have not yet been computed.)*
 
 ---
 
-## 6. Negative test: do trained bilinear MLPs find Jordan algebras?
+## 6. Revised open questions (and clear limits)
+
+What holds up here belongs to nonassociative algebra, ODECO optimization, and information geometry. It is not a derivation of quantum mechanics (complex rank `2..6` systems including qubits and qutrits are all unstable here), and it does not speed up practical ODECO solvers (blind L-BFGS still misses these narrow basins cleanly in all 50 saved random starts). With Conjectures 1 and 2 refuted by $`J_n(\mathbb{F}_\beta)_0^{\mathrm{def}}`$, notice a striking remaining pattern: **every** known spurious strict local minimum of $`\mathcal{L}_{\alpha,\gamma}`$ still descends directly from the simple Euclidean Jordan algebras, either unital $`J_n(\mathbb{F}_\beta)`$ or conformal, rank-1-spike deformations of their traceless parts $`J_n(\mathbb{F}_\beta)_0`$. Four crisp open questions remain:
+
+1. **Jordan-origin classification:** Are there *any* strict Morse-Bott local minima of standard $`\mathcal{L}`$ (or of the harmonic Weyl energy $`\frac{1}{2}\lVert W\rVert_F^2`$ on $`S(\mathcal{H}^3(\mathbb{R}^m))`$) that are not built from simple Euclidean Jordan algebras and their traceless conformal lifts, e.g., from non-Jordan isoparametric cubics or exotic axial algebras? *(Finite sweeps cannot rule out tiny-volume exotic islands, and `Triang T(n)` remaining negative past `n = 17` is empirical.)*
+2. **Sharp dimension threshold for standard $`\mathcal{L}`$:** Does $m = 45$ (`Sym(9, ℝ)^def`) remain the smallest dimension in which standard $`\mathcal{L}`$ has a spurious local minimum, and does $m = 44$ (`Sym₀(9, ℝ)` conformal lift) remain the smallest dimension for $`\mathcal{L}_{\alpha,\gamma}`$ with $`\alpha, \gamma > 0`$?
+3. **Full ambient stability past the cusp:** Above $`n_{\mathrm{cusp}}(g_m)`$ (`m ≥ 209` for $`\mathbb{R}`$, `m ≥ 224` for $`\mathbb{C}`$, and the analogous quaternionic curve for $`\beta = 4`$), does every off-slice ambient normal eigenvalue stay strictly positive all the way from $`\alpha = 0^+`$ through the pinch to the non-harmonic Ricci-flat limit $`\alpha, \gamma \to \infty`$? And what is the exact asymptotic formula for the cusp curve $`(n_{\mathrm{cusp}}(g_m), \alpha_{\mathrm{cusp}}(g_m))`$?
+4. **All-$`n`$ Hessian positivity:** Can the remaining `Aut(J)` isotypic Hessian blocks of $`\mathcal{L}_\star`$ on undeformed $`J_n(\mathbb{F}_\beta)`$ (and of $`\frac{1}{2}\lVert W\rVert_F^2`$ on harmonic $`J_n(\mathbb{F}_\beta)_0`$) be proved strictly positive symbolically for every $`n > 4 + 4/\beta`$?
+
+---
+
+## 7. Negative test: do trained bilinear MLPs find Jordan algebras?
 
 Because a gated bilinear MLP $`f(x) = D((Wx) \odot (Vx))`$ implements a 3-tensor $A$, we initially tested whether small pure-NumPy bilinear MLPs trained with hand-rolled `AdamW` ([`bilinear_mlp/`](bilinear_mlp/), [`data/bilinear_results.json`](data/bilinear_results.json), [`data/bilinear_controls_results.json`](data/bilinear_controls_results.json)) naturally settle onto regular simplices under sparse superposition or onto Jordan algebras on finite-group multiplication.
 
@@ -267,7 +356,7 @@ Evaluating at undeformed Jordan ($`a = b = \frac{1}{\sqrt{n}}`$, $c = 1$, $`c_r 
 
 **2. Exact eigenvector and eigenvalue.** Extend $`\langle\cdot,\cdot\rangle`$ complex-*bilinearly* to $`J^{\mathbb{C}}`$. Pick two orthogonal primitive idempotents $`p_1, p_2 \in J`$ and a unit vector $`f \in J_{12}`$ (so $`f \circ f = \frac{1}{2}(p_1 + p_2)`$), and set $`z = \frac{1}{2}(p_1 - p_2 + i\sqrt{2}\,f) \in J_0^{\mathbb{C}}`$. Then $`\langle z, z\rangle = 0`$, $`\langle z, \bar z\rangle = 1`$, $`z \circ z = 0`$ (hence $`z \star z = 0`$), and $`z \circ \bar z = \frac{1}{2}(p_1 + p_2)`$ is real with trace-free squared norm $`\lVert z * \bar z\rVert^2 = \frac{1}{2} - \frac{1}{n} = \frac{n-2}{2n}`$, so $`\lVert z \star \bar z\rVert^2 = a^2 + c^2\frac{n-2}{2n}`$.
 
-In the Peirce decomposition relative to a Jordan frame containing $`p_1, p_2`$, the deformed multiplication operator $`M_z^\star`$ obeys $`(M_z^\star)^2 = \lVert z \star \bar z\rVert^2 (z \otimes z)`$: it annihilates $u, z, e_{12} = p_1 + p_2 - \frac{2}{n}e$ (after at most one step since $`z \star z = 0`$), annihilates $`J_{12} \cap f^\perp`$ and $`J_{rs}`$ ($`r, s \ge 3`$) in one step, annihilates $`J_{1r} \oplus J_{2r}`$ in two steps (since $`M_{p_1-p_2} = \pm\frac{1}{2}`$ anticommutes with $`M_f`$ and $`M_f^2 = \frac{1}{8}I`$ there), and sends $`\bar z \mapsto z \star \bar z \mapsto \bigl(a^2 + c^2\frac{n-2}{2n}\bigr)z`$. Consequently, $`(P^\top (z^{\otimes 3})_{(2)})_{adf} = z_f ((M_z^\star)^2)_{ad} = \lVert z \star \bar z\rVert^2 (z^{\otimes 3})_{adf}`$.
+In the Peirce decomposition relative to a Jordan frame containing $`p_1, p_2`$, the deformed multiplication operator $`M_z^\star`$ obeys $`(M_z^\star)^2 = \lVert z \star \bar z\rVert^2 (z \otimes z)`$: it annihilates $`u, z, e_{12} = p_1 + p_2 - \frac{2}{n}e`$ (after at most one step since $`z \star z = 0`$), annihilates $`J_{12} \cap f^\perp`$ and $`J_{rs}`$ ($`r, s \ge 3`$) in one step, annihilates $`J_{1r} \oplus J_{2r}`$ in two steps (since $`M_{p_1-p_2} = \pm\frac{1}{2}`$ anticommutes with $`M_f`$ and $`M_f^2 = \frac{1}{8}I`$ there), and sends $`\bar z \mapsto z \star \bar z \mapsto \bigl(a^2 + c^2\frac{n-2}{2n}\bigr)z`$. Consequently, $`(P^\top (z^{\otimes 3})_{(2)})_{adf} = z_f ((M_z^\star)^2)_{ad} = \lVert z \star \bar z\rVert^2 (z^{\otimes 3})_{adf}`$.
 
 Set the real unit-norm mode $`V = \frac{1}{\sqrt{2}}(z^{\otimes 3} + \bar z^{\otimes 3}) \in \mathrm{Sym}^3(J_0)`$. Because $V$ sits in $`J_0`$ with $`\langle z, z\rangle = 0`$ and $`z \star z = 0`$, we have $`T_{(1)} V_{(1)}^\top = 0`$ (so $V$ is orthogonal to the $`\mathfrak{so}(m)`$ orbit and $`dG[V] = 0`$), $`V \perp T`$, $`dh[V] = 0`$, $`dB[V] = 0`$, $`dR[V] = 0`$, and $`ds[V] = 0`$. Applying the exact Hessian terms directly to $V$ gives:
 
@@ -306,3 +395,62 @@ Summing all three, $`a_m`$ drops out of the $`(u - 1)^2`$ coefficient completely
 ```
 
 At leading order, stationarity in $u$ at $z = 0$ pins $`u = h_c^2 = 1 + \frac{3}{2g_m}`$ (independent of both $`a_m`$ and $`\beta`$), and the quadratic curvature in $z$ changes sign at $`2 a_m u = 1`$, i.e., $`a_m = \frac{g_m}{2g_m + 3}`$. At finite $n$, the subleading $`O(d^{-2}n^{-1})`$ linear-in-$`z`$ terms unfold this pitchfork into the saddle-node curve plotted in Figure 3A.
+
+---
+
+## Appendix D: Conformal Weyl invariance and the Ricci selection law
+
+Fix $`m \ge 3`$, an arbitrary tensor $`T \in \mathrm{Sym}^3(\mathbb{R}^m)`$ with multiplication matrices $`(M_a)_{bc} = T_{abc}`$ and trace vector $`h_a = \mathrm{tr}(M_a)`$, a vector $`w \in \mathbb{R}^m`$, and a scalar $`\sigma \in \mathbb{R}`$. Define the conformal trace shift
+
+```math
+T_\sigma := T + 3\sigma\,\mathrm{sym}_3(w \otimes I), \qquad (T_\sigma)_{abc} = T_{abc} + \sigma(w_a\delta_{bc} + w_b\delta_{ca} + w_c\delta_{ab}),
+```
+
+so that $`M'_a = M_a + \sigma(w_a I + w e_a^\top + e_a w^\top)`$ and $`h' = h + (m + 2)\sigma w`$.
+
+**1. Exact curvature shift and invariance of $W$.** Write the algebraic curvature 4-tensor as $`R^{\mathrm{curv}}_{liab}(T) = ([M_a, M_b] e_i)_l`$, and for any symmetric matrix $A$ denote its Kulkarni-Nomizu product with $I$ by
+
+```math
+(A \odot_{\mathrm{KN}} I)_{liab} := A_{la}\delta_{ib} - A_{lb}\delta_{ia} - A_{ia}\delta_{lb} + A_{ib}\delta_{la}.
+```
+
+Expand $`[M'_a, M'_b]`$ in powers of $`\sigma`$ (using $`[w_a I, \cdot] = 0`$ and symmetry of $`M_a`$):
+
+- *Order $`\sigma`$:* $`[M_a, w e_b^\top + e_b w^\top] = (M_a w) e_b^\top - e_b (M_a w)^\top + (M_a e_b) w^\top - w (M_a e_b)^\top`$. Because $T$ is totally symmetric, $`M_a e_b = M_b e_a`$, so the last two terms cancel when antisymmetrizing in $`(a, b)`$. Using $`(M_a w)_l = (M_w)_{la}`$, the $`(l, i)`$ entry of the commutator at order $`\sigma`$ is $`(M_w \odot_{\mathrm{KN}} I)_{liab}`$.
+- *Order $`\sigma^2`$:* Expanding $`[w e_a^\top + e_a w^\top, w e_b^\top + e_b w^\top]`$ cancels the $`\delta_{ab} w w^\top`$ terms and yields $`\lVert w\rVert^2(e_a e_b^\top - e_b e_a^\top) + w_a(w e_b^\top - e_b w^\top) - w_b(w e_a^\top - e_a w^\top)`$, whose $`(l, i)`$ entry is $`\bigl((w w^\top + \tfrac{1}{2}\lVert w\rVert^2 I) \odot_{\mathrm{KN}} I\bigr)_{liab}`$.
+
+Hence, for every $`T \in \mathrm{Sym}^3(\mathbb{R}^m)`$,
+
+```math
+R^{\mathrm{curv}}(T_\sigma) = R^{\mathrm{curv}}(T) + B_\sigma \odot_{\mathrm{KN}} I, \qquad B_\sigma := \sigma M_w + \sigma^2\!\left(w w^\top + \tfrac{1}{2}\lVert w\rVert^2 I\right).
+```
+
+In the Singer-Thorpe orthogonal decomposition for $`m \ge 4`$ (while $`W \equiv 0`$ trivially at $`m = 3`$), the Weyl component $W$ is the orthogonal projection onto the kernel of the Ricci contraction $`R_{ib} = \sum_a R^{\mathrm{curv}}_{aiab}`$, which is the orthogonal complement of the image of $`A \mapsto A \odot_{\mathrm{KN}} I`$. Therefore $`W(T_\sigma) = W(T)`$ identically. Taking $`w = h`$ and $`\sigma = -\frac{1}{m+2}`$ yields $`W(T) = W(T_\circ)`$ for the harmonic part $`T_\circ = T - \frac{3}{m+2}\mathrm{sym}_3(h \otimes I)`$.
+
+**2. Exact $`\alpha = 0`$ conformal lift.** In an orthonormal basis with unit vector $`w = e_1`$, $`\mathrm{sym}_3(e_1 \otimes I)`$ has entry $`1`$ at $`(1, 1, 1)`$ and $`1/3`$ at the $`3(m - 1)`$ permutations of $`(1, i, i)`$ ($`i \ge 2`$), so $`\lVert \mathrm{sym}_3(w \otimes I)\rVert_F^2 = 1 + \frac{m - 1}{3} = \frac{m + 2}{3}`$ and $`h(\mathrm{sym}_3(w \otimes I)) = \frac{m + 2}{3} w`$. Setting $`k := \frac{m + 2}{3}`$, $`u_0 := \frac{m - 1}{m + 2}`$, and the unit tensor $`W_w := k^{-1/2}\mathrm{sym}_3(w \otimes I)`$, every unit harmonic tensor $`T_0 \in S(\mathcal{H}^3(\mathbb{R}^m))`$ obeys $`\langle T_0, W_w\rangle = k^{-1/2}\langle h(T_0), w\rangle = 0`$. Parametrizing the unit sphere by $`T(u, w) = \sqrt{u}\,T_0 + \sqrt{1 - u}\,W_w`$ ($`u \in [0, 1]`$) gives $`\lVert h(T)\rVert^2 = k(1 - u)`$ and $`\lVert h(T)\rVert^2 - 1 = k(u_0 - u)`$. By Weyl shift invariance and degree-4 homogeneity, with $`W_0(T_0) := \frac{1}{2}\lVert W(T_0)\rVert_F^2`$,
+
+```math
+\mathcal{L}_{0,\gamma}\bigl(T(u, w)\bigr) = W_0(T_0)\,u^2 + \gamma k^2 (u - u_0)^2.
+```
+
+For any $`\gamma > 0`$ and $`W_0(T_0) > 0`$, this is a strictly convex quadratic in $u$ with unique minimum
+
+```math
+u_\star(\gamma) = \frac{\gamma k^2}{W_0 + \gamma k^2}\,u_0 \in (0, u_0), \qquad \lVert h_\star\rVert^2 = 1 + \frac{(k - 1)W_0}{W_0 + \gamma k^2} > 1,
+```
+
+independent of $`w \in S^{m-1}`$, and minimum value $`\frac{\gamma k^2 u_0^2 W_0(T_0)}{W_0(T_0) + \gamma k^2}`$, which is strictly increasing in $`W_0(T_0)`$.
+
+**3. Exact $`\mathrm{Ric}_0`$ shift law and uniqueness of the $`(n - 1, 1)`$ spike.** Contracting $`l = a`$ in $`(A \odot_{\mathrm{KN}} I)_{liab}`$ gives $`(m - 2)A_{ib} + (\mathrm{tr}\,A)\delta_{ib}`$. Applying this to $`B_\sigma`$ above and taking the trace-free part yields, for every $`T \in \mathrm{Sym}^3(\mathbb{R}^m)`$,
+
+```math
+\mathrm{Ric}_0(T_\sigma) = \mathrm{Ric}_0(T) + (m - 2)\sigma\!\left(M_w - \tfrac{1}{m}\langle h, w\rangle I\right) + (m - 2)\sigma^2\!\left(w w^\top - \tfrac{1}{m}\lVert w\rVert^2 I\right).
+```
+
+Now take $`T = c T_0`$ where $`T_0 \in S(\mathcal{H}^3(\mathbb{R}^m))`$ is unit harmonic Einstein ($`h(T_0) = 0`$, $`G(T_0) = \frac{1}{m}I`$, so $`\mathrm{Ric}_0(T_0) = 0`$ and $`\mathrm{tr}(M_w) = 0`$) and assume $`\lVert w\rVert = 1`$. Then $`\mathrm{Ric}_0(T_\sigma) = (m - 2)\sigma\bigl[c M_w + \sigma(w w^\top - \frac{1}{m}I)\bigr]`$. Using $`\lVert M_w\rVert_F^2 = w^\top G(T_0) w = \frac{1}{m}`$, $`\lVert w w^\top - \frac{1}{m}I\rVert_F^2 = \frac{m - 1}{m}`$, and $`\langle M_w, w w^\top - \frac{1}{m}I\rangle = w^\top M_w w = T_0(w, w, w)`$,
+
+```math
+\lVert \mathrm{Ric}_0\bigl(c T_0 + 3\sigma\,\mathrm{sym}_3(w \otimes I)\bigr)\rVert_F^2 = (m - 2)^2\sigma^2\!\left(\frac{c^2}{m} + \sigma^2\frac{m - 1}{m} + 2c\sigma\,T_0(w, w, w)\right).
+```
+
+Finally, let $`T_0`$ be the unit-normalized trace-free cubic of a simple Euclidean Jordan algebra $`J = \mathbb{R} u \oplus J_0`$ of rank $`n \ge 3`$, so $`T_0(w, w, w) = \kappa_3\,\mathrm{tr}_J(w^3)`$ with $`\kappa_3 = \lVert T_\ast\rVert_F^{-1} > 0`$. Fixing $`c\sigma > 0`$ (the sign $`c\sigma < 0`$ gives the same tensor with $`-w`$), critical points of $`f(w) = \mathrm{tr}_J(w^3) - \frac{\mu}{2}(\mathrm{tr}_J(w^2) - 1) - \nu\,\mathrm{tr}_J(w)`$ satisfy $`3 w^2 - \mu w - \nu I = 0`$. By the Jordan spectral theorem, $w$ diagonalizes in a Jordan frame with at most two distinct eigenvalues: say $k$ copies of $`a = (n - k)/r`$ and $`n - k`$ copies of $`b = -k/r`$, where $`1 \le k \le n - 1`$ and $`r = \sqrt{n k (n - k)}`$. Then $`\mu = 3(a + b) = 3(n - 2k)/r`$ and $`\mathrm{tr}_J(w^3) = (n - 2k)/\sqrt{n k (n - k)}`$, whose derivative in $k$ is $`-n^{3/2}/(2(k(n - k))^{3/2}) < 0`$. Moreover, in the Peirce decomposition of $w$, the Hessian quadratic form $`D^2 f(w)[\delta w, \delta w] = 6\,\mathrm{tr}_J(w \circ (\delta w)^2) - \mu\,\mathrm{tr}_J((\delta w)^2)`$ vanishes on the off-diagonal $`\mathrm{Aut}(J)`$-orbit block (where $`w \circ \delta w = \frac{a + b}{2}\delta w = \frac{\mu}{6}\delta w`$), equals $`(6a - \mu) = +3n/r > 0`$ on the trace-free $a$-block $`J_{k,0}`$, and equals $`(6b - \mu) = -3n/r < 0`$ on the trace-free $b$-block $`J_{n-k,0}`$. Every intermediate split $`2 \le k \le n - 2`$ is therefore a saddle, whereas $`k = n - 1`$ (where $`J_{1,0} = \{0\}`$ vanishes, giving $`w_\star = \mathrm{diag}(1, \dots, 1, -(n - 1))/\sqrt{n(n - 1)}`$) is the **unique** local and global Morse-Bott minimizer of $`w \mapsto \lVert \mathrm{Ric}_0(T_\sigma)\rVert_F^2`$ on $`S(J_0)`$, with its only null directions tangent to the $`\mathrm{Aut}(J)`$-orbit (hence absorbed into the ambient $`O(m)`$-orbit of $`T_\sigma`$).
